@@ -128,6 +128,7 @@
 /* ================== CONFIGURAÇÃO ================== */
 var API_BASE_URL = '';           // ex.: 'https://api-beneficios.seudominio.com.br'. Vazio = modo demonstração local.
 var DEMO = !API_BASE_URL;
+var AUTH_URL = '';               // ex.: 'https://SEU-PROJETO.vercel.app'. Quando preenchido, o login do cliente consulta o RD Station pelo servidor.
 var root = document.getElementById('digna-portal');
 var view = document.getElementById('dp-view');
 
@@ -138,6 +139,8 @@ var BRL=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
 function money(c){return c==null?'não informado':BRL.format(c/100)}           // valores guardados em centavos (inteiros)
 function toCents(v){if(v==null||v==='')return null;var n=Number(String(v).replace(/\s|R\$/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));return isFinite(n)?Math.round(n*100):NaN}
 function dateBR(iso){if(!iso)return '';var p=iso.slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+function normEmail(e){return String(e||'').trim().toLowerCase()}
+function maskEmail(e){var a=e.split('@');return a[0].slice(0,2)+'***@'+a[1]}
 function uid(p){return (p||'id')+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function initials(n){return norm(n).replace(/[^a-z ]/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w[0].toUpperCase()}).join('')||'D'}
 function toast(m){var t=document.getElementById('dp-toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show')},2600)}
@@ -164,8 +167,8 @@ function seed(){
   var ps=SEED_PARTNERS.map(function(r){return{id:uid('p'),name:r[0],city:r[1],uf:r[2],address:r[3],district:r[4],area:r[5],phone:r[6],category:r[7],discountText:r[8],highlight:r[9],instagram:r[10],whatsappConfirmed:false,active:true,services:SEED_SERVICES[r[0]]||[],notes:''}});
   store('partners',ps);
   store('clients',[
-    {id:'c1',cpf:'00000000191',name:'Ana Demo',contract:'CT-0001',beneficiaries:[{id:'b1',name:'Ana Demo (titular)'},{id:'b2',name:'Lucas Demo (dependente)'}]},
-    {id:'c2',cpf:'00000000272',name:'Bruno Demo',contract:'CT-0002',beneficiaries:[{id:'b3',name:'Bruno Demo (titular)'}]}
+    {id:'c1',email:'ana.demo@exemplo.com',name:'Ana Demo',contract:'CT-0001',beneficiaries:[{id:'b1',name:'Ana Demo (titular)'},{id:'b2',name:'Lucas Demo (dependente)'}]},
+    {id:'c2',email:'bruno.demo@exemplo.com',name:'Bruno Demo',contract:'CT-0002',beneficiaries:[{id:'b3',name:'Bruno Demo (titular)'}]}
   ]);
   var p=ps;
   store('usages',[
@@ -189,6 +192,9 @@ function mkUsage(o){
    Todas as telas chamam api(...). Em modo DEMO responde com localStorage.
    Em produção, cada chamada vira um fetch ao backend, que valida sessão e permissões no servidor. */
 function api(action,payload){
+  if(AUTH_URL&&/^auth\.(requestCode|verifyCode)$/.test(action)){
+    return fetch(AUTH_URL+'/api/'+action,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Erro '+r.status);if(action==='auth.verifyCode')store('session',j.session);return j.session||j})});
+  }
   if(!DEMO){
     return fetch(API_BASE_URL+'/api/'+action,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload||{})})
       .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Erro '+r.status);return j})});
@@ -211,7 +217,8 @@ function demoApi(a,p){
       if(row.action==='update'&&row.matchId){var k=parts.findIndex(function(x){return x.id===row.matchId});Object.keys(row.data).forEach(function(f){if(row.data[f]!=='')parts[k][f]=row.data[f]});r.updated++;return}
       parts.push(Object.assign({id:uid('p'),active:true,services:[],whatsappConfirmed:false,notes:''},row.data));r.created++;
     });store('partners',parts);return r;
-  case 'auth.client':var c=clients.find(function(x){return x.cpf===String(p.cpf).replace(/\D/g,'')});if(!c)throw new Error('CPF não encontrado na base de clientes [DEMO]');store('session',{role:'cliente',clientId:c.id,name:c.name});return session();
+  case 'auth.requestCode':var c0=clients.find(function(x){return x.email===normEmail(p.email)});if(!c0)throw new Error('E-mail não encontrado como cliente Digna');return{challenge:'demo:'+c0.id,sentTo:maskEmail(c0.email)};
+  case 'auth.verifyCode':if(p.code!=='000000')throw new Error('Código inválido');var c=clients.find(function(x){return 'demo:'+x.id===p.challenge});store('session',{role:'cliente',clientId:c.id,name:c.name});return session();
   case 'auth.staff':var u=(store('users')||[]).find(function(x){return x.email===p.email&&x.pass===p.pass});if(!u)throw new Error('Credenciais inválidas');store('session',{role:u.role,name:u.name,email:u.email});return session();
   case 'auth.logout':store('session',null);return true;
   case 'me':var s=need(['cliente']);var cl=clients.find(function(x){return x.id===s.clientId});
@@ -375,10 +382,15 @@ route('conta',function(args,q){
   var s=session();
   if(!s||s.role!=='cliente'){
     view.innerHTML='<section class="dp-hero"><div class="dp-solid" style="font-size:32px">Minha conta</div><p>Acesse para ver seu histórico e registrar utilizações.</p></section><div class="dp-sec"><form id="lf" class="dp-card">'+
-      '<label for="lcpf">CPF do titular</label><input id="lcpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required>'+
-      (DEMO?'<div class="dp-note">Demonstração: use 000.000.001-91 (Ana Demo). No backend real o acesso terá confirmação por código enviado ao contato cadastrado.</div>':'')+
-      '<button class="dp-btn full" style="margin-top:14px">Entrar</button></form><p class="dp-meta" style="margin-top:16px;text-align:center"><a href="#/admin" style="color:var(--primary);font-weight:700">Acesso da equipe Parcerias</a></p></div>';
-    document.getElementById('lf').onsubmit=function(e){e.preventDefault();api('auth.client',{cpf:document.getElementById('lcpf').value}).then(function(){toast('Bem-vinda(o)!');render()}).catch(function(err){toast(err.message)})};
+      '<div id="lstep1"><label for="lmail">Seu e-mail cadastrado</label><input id="lmail" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" required></div>'+
+      '<div id="lstep2" style="display:none"><p class="dp-meta" id="lsent"></p><label for="lcode">Código de 6 dígitos</label><input id="lcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>'+
+      (DEMO?'<div class="dp-note">Demonstração: use ana.demo@exemplo.com e o código 000000. Em produção o e-mail é conferido no RD Station (contato com a tag de cliente Digna) e o código chega por e-mail.</div>':'')+
+      '<button class="dp-btn full" id="lbtn" style="margin-top:14px">Receber código</button></form><p class="dp-meta" style="margin-top:16px;text-align:center"><a href="#/admin" style="color:var(--primary);font-weight:700">Acesso da equipe Parcerias</a></p></div>';
+    var ch=null,btn=document.getElementById('lbtn');
+    document.getElementById('lf').onsubmit=function(e){e.preventDefault();btn.disabled=true;
+      if(!ch)api('auth.requestCode',{email:document.getElementById('lmail').value}).then(function(r){ch=r.challenge;document.getElementById('lstep1').style.display='none';document.getElementById('lstep2').style.display='';document.getElementById('lsent').textContent='Enviamos um código para '+r.sentTo+'.';btn.textContent='Entrar';btn.disabled=false;document.getElementById('lcode').focus()}).catch(function(err){btn.disabled=false;toast(err.message)});
+      else api('auth.verifyCode',{challenge:ch,code:document.getElementById('lcode').value.trim()}).then(function(){toast('Bem-vinda(o)!');render()}).catch(function(err){btn.disabled=false;toast(err.message)});
+    };
     return;
   }
   if(args[0]==='registrar')return registerForm('cliente');
@@ -441,7 +453,7 @@ route('admin',function(args,q){
   if(!s||(s.role!=='parcerias'&&s.role!=='admin')){
     view.innerHTML='<div class="dp-sec" style="max-width:420px;margin:0 auto"><h1 class="dp-h" style="font-size:28px;margin-top:20px">Área de Parcerias</h1><form id="af" class="dp-card">'+
       '<label for="ae">E-mail</label><input id="ae" type="email" autocomplete="username" required><label for="ap">Senha</label><input id="ap" type="password" autocomplete="current-password" required>'+
-      (DEMO?'<div class="dp-note">Demonstração: parcerias@demo / demo</div>':'')+'<button class="dp-btn full" style="margin-top:14px">Entrar</button></form><a class="dp-back" href="#/">← Voltar ao portal</a></div>';
+      (DEMO?'<div class="dp-note">Demonstração: parcerias@demo / demo</div>':'')+'<button class="dp-btn full" id="lbtn" style="margin-top:14px">Receber código</button></form><a class="dp-back" href="#/">← Voltar ao portal</a></div>';
     document.getElementById('af').onsubmit=function(e){e.preventDefault();api('auth.staff',{email:document.getElementById('ae').value,pass:document.getElementById('ap').value}).then(render).catch(function(err){toast(err.message)})};
     return;
   }
@@ -597,9 +609,9 @@ admin.pendencias=function(){
 };
 admin.clientes=function(_,q){
   return Promise.all([api('clients.list'),api('usage.list')]).then(function(r){
-    var term=norm(q.q||''),cs=r[0].filter(function(c){return !term||norm(c.name+' '+c.contract+' '+c.cpf).indexOf(term)>=0});
+    var term=norm(q.q||''),cs=r[0].filter(function(c){return !term||norm(c.name+' '+c.contract+' '+c.email).indexOf(term)>=0});
     adminBind.clientes=function(){document.getElementById('cf').onsubmit=function(e){e.preventDefault();go('/admin/clientes?q='+encodeURIComponent(this.q.value))}};
-    return '<form id="cf" class="dp-search" style="margin:0 0 14px"><input name="q" placeholder="Nome, contrato ou CPF" value="'+esc(q.q||'')+'"><button class="dp-btn navy">Buscar</button></form><div class="dp-list cols">'+
+    return '<form id="cf" class="dp-search" style="margin:0 0 14px"><input name="q" placeholder="Nome, contrato ou e-mail" value="'+esc(q.q||'')+'"><button class="dp-btn navy">Buscar</button></form><div class="dp-list cols">'+
       cs.map(function(c){var t=totals(r[1].filter(function(u){return u.clientId===c.id}));return '<div class="dp-card"><b>'+esc(c.name)+'</b><div class="dp-meta">Contrato '+esc(c.contract)+' · '+c.beneficiaries.length+' beneficiário(s)</div><div class="dp-row"><span class="dp-disc">'+money(t.economy)+' economizados</span><a class="dp-btn sm blue" href="#/admin/utilizacoes?client='+c.id+'">Ver histórico</a></div></div>'}).join('')+'</div>'+
       '<div class="dp-note dp-warn">Base de clientes fictícia. A fonte oficial de clientes, contratos e dependentes ainda precisa ser definida.</div>';
   });
