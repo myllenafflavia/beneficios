@@ -18,6 +18,7 @@ Importar o repositório na Vercel com **Root Directory = `servidor`** e cadastra
 | `RD_TAG_CLIENTE` | Opcional. Expressão da tag. Padrão: começa com "cliente digna" (aceita cliente-digna, cliente_digna, maiúsculas) |
 | `SESSION_SECRET` | Texto aleatório longo, usado para assinar códigos e sessões |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Envio do e-mail com o código (Resend) |
+| `SETUP_KEY` | Senha sua, usada só para abrir o link de autorização do RD |
 | `ALLOWED_ORIGIN` | Endereço da LP no RD, ex.: `https://lp.digna.com.br` |
 
 Depois, preencher `AUTH_URL` no topo do script do portal com o endereço gerado pela Vercel.
@@ -25,3 +26,9 @@ Depois, preencher `AUTH_URL` no topo do script do portal com o endereço gerado 
 ## Pendências antes de produção
 - Limitar tentativas de código por e-mail (precisa de um armazenamento simples, ex.: Vercel KV).
 - Histórico e utilizações ainda ficam no navegador até o banco de dados ser ligado.
+
+## Autorizar o app no RD (uma vez)
+1. Na App Store do RD, no app "Portal de Benefícios Digna", a URL de callback deve ser `https://SEU-PROJETO.vercel.app/api/rd-callback`.
+2. Cadastre na Vercel `RD_CLIENT_ID`, `RD_CLIENT_SECRET`, `SESSION_SECRET` e `SETUP_KEY`, e faça um novo deploy.
+3. Abra `https://SEU-PROJETO.vercel.app/api/rd-autorizar?chave=SUA_SETUP_KEY`, autorize no RD e copie o valor exibido.
+4. Cadastre esse valor como `RD_REFRESH_TOKEN` na Vercel e faça um novo deploy.
