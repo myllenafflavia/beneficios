@@ -25,3 +25,9 @@ Em `#/admin/importar`, colar as linhas copiadas da planilha (com o cabeçalho) e
 - **Fonte de clientes, contratos e dependentes**: ainda não definida.
 - **Significado da coluna "Destaque"**: a seção "Parceiros em destaque" está marcada como provisória.
 - **Regra de visualização entre titular e dependentes**.
+
+## Atualizar a base de parceiros pela planilha
+1. Salvar a planilha atualizada (mesmas colunas, primeira aba).
+2. Rodar `python3 scripts/atualizar_parceiros.py caminho/Site_Parceiros.xlsx`.
+3. Mudar `BASE_VERSION` no portal (qualquer data nova) para os navegadores recarregarem a base.
+4. Colar o novo conteúdo de `portal/digna-portal.html` no bloco do RD e publicar.
