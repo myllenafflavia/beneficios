@@ -10,7 +10,7 @@ Login do cliente por e-mail, conferido no RD Station Marketing.
 Se o e-mail não for de cliente, a resposta é a mesma (para não revelar quem é cliente), mas nenhum código é enviado.
 
 ## Hospedagem (Vercel, plano gratuito)
-Importar o repositório na Vercel com **Root Directory = `servidor`** e cadastrar as variáveis abaixo em Settings > Environment Variables.
+Importar o repositório na Vercel (sem alterar Root Directory) e cadastrar as variáveis abaixo em Settings > Environment Variables.
 
 | Variável | O que é |
 |---|---|
