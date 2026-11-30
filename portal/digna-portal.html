@@ -1,0 +1,610 @@
+<!--
+  PORTAL DE BENEFÍCIOS DIGNA · prova de conceito (Etapa 1 + Etapa 2 + protótipo das Etapas 3 e 4)
+  Inserir este bloco inteiro em um elemento "HTML personalizado" da Landing Page do RD Station.
+  Tudo fica isolado dentro de #digna-portal (CSS com prefixo, JS em IIFE) para não conflitar com o RD.
+  DADOS FICTÍCIOS: parceiros, clientes e utilizações abaixo são de exemplo e estão marcados como [DEMO].
+  Para usar o backend real, defina API_BASE_URL (ver docs/PUBLICACAO_RD.md).
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Saira:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<div id="digna-portal">
+  <header class="dp-top">
+    <a href="#/" class="dp-logo" aria-label="Digna início">Digna<sup>®</sup></a>
+    <span class="dp-badge" id="dp-mode"></span>
+  </header>
+  <main id="dp-view" class="dp-view" aria-live="polite"></main>
+  <nav class="dp-nav" id="dp-nav">
+    <a href="#/" data-r="home"><span>⌂</span>Início</a>
+    <a href="#/parceiros" data-r="parceiros"><span>⌕</span>Parceiros</a>
+    <a href="#/descontometro" data-r="descontometro"><span>%</span>Descontômetro</a>
+    <a href="#/conta" data-r="conta"><span>◉</span>Minha conta</a>
+  </nav>
+  <div id="dp-toast" class="dp-toast" role="status"></div>
+</div>
+
+<style>
+#digna-portal{
+  --navy:#1D1A66; --royal:#2A4FA8; --sky:#3FA0FF; --primary:#1694D2; --lime:#C2F23A; --ink:#0B0A2E;
+  --bg:#F3F5FB; --card:#FFFFFF; --muted:#5B6185; --line:#DDE2F0; --danger:#D64545; --ok:#1E9E5A; --warn:#C98A00;
+  font-family:'Saira',system-ui,sans-serif; color:var(--ink); background:var(--bg);
+  max-width:560px; margin:0 auto; min-height:100vh; position:relative; padding-bottom:84px;
+  box-sizing:border-box; font-size:16px; line-height:1.4; text-align:left;
+}
+#digna-portal *,#digna-portal *::before,#digna-portal *::after{box-sizing:border-box}
+#digna-portal.dp-wide{max-width:1100px}
+#digna-portal a{color:inherit;text-decoration:none}
+#digna-portal h1,#digna-portal h2,#digna-portal h3{font-family:'Montserrat',sans-serif;margin:0;line-height:1.05;letter-spacing:-.01em}
+#digna-portal p{margin:0}
+#digna-portal button,#digna-portal input,#digna-portal select,#digna-portal textarea{font:inherit;color:inherit}
+#digna-portal .dp-top{background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px 16px}
+#digna-portal .dp-logo{font-family:Georgia,serif;font-size:28px;font-weight:700;letter-spacing:-.02em}
+#digna-portal .dp-logo sup{font-size:10px}
+#digna-portal .dp-badge{font-size:12px;background:var(--lime);color:var(--navy);border-radius:999px;padding:3px 10px;font-weight:700}
+#digna-portal .dp-view{padding:0 0 16px}
+#digna-portal .dp-sec{padding:16px}
+/* hero no estilo da campanha: blocos de cor chapada */
+#digna-portal .dp-hero{background:var(--navy);color:#fff;padding:22px 16px 26px;position:relative;overflow:hidden}
+#digna-portal .dp-hero::after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;background:var(--sky)}
+#digna-portal .dp-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px;position:relative;z-index:1}
+#digna-portal .dp-pill{background:var(--lime);color:var(--navy);border-radius:999px;padding:2px 12px;font-weight:600;font-size:15px}
+#digna-portal .dp-dot{width:18px;height:18px;border-radius:50%;background:var(--sky)}
+#digna-portal .dp-bar{width:56px;height:18px;border-radius:999px;background:var(--sky)}
+#digna-portal .dp-outline{font-family:'Montserrat';font-weight:900;font-size:40px;color:transparent;-webkit-text-stroke:2px var(--lime);text-transform:uppercase;position:relative;z-index:1}
+#digna-portal .dp-solid{font-family:'Montserrat';font-weight:900;font-size:40px;color:var(--lime);text-transform:uppercase;position:relative;z-index:1}
+#digna-portal .dp-hero p{margin-top:12px;font-size:17px;position:relative;z-index:1;max-width:30ch}
+#digna-portal .dp-search{display:flex;gap:8px;margin-top:16px;position:relative;z-index:1}
+#digna-portal input,#digna-portal select,#digna-portal textarea{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;font-size:16px;min-height:48px}
+#digna-portal input:focus,#digna-portal select:focus,#digna-portal textarea:focus{outline:none;border-color:var(--primary)}
+#digna-portal label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px;color:var(--navy)}
+#digna-portal .dp-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:999px;padding:12px 20px;min-height:48px;font-family:'Montserrat';font-weight:800;font-size:15px;cursor:pointer;background:var(--lime);color:var(--navy);text-align:center}
+#digna-portal .dp-btn.blue{background:var(--primary);color:#fff}
+#digna-portal .dp-btn.navy{background:var(--navy);color:#fff}
+#digna-portal .dp-btn.ghost{background:transparent;border:2px solid var(--navy);color:var(--navy)}
+#digna-portal .dp-btn.sm{min-height:36px;padding:6px 14px;font-size:13px}
+#digna-portal .dp-btn.full{width:100%}
+#digna-portal .dp-btn[disabled]{opacity:.5;cursor:not-allowed}
+#digna-portal .dp-h{font-size:22px;color:var(--navy);margin-bottom:12px}
+#digna-portal .dp-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+#digna-portal .dp-chip{flex:0 0 auto;border:2px solid var(--navy);border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px;background:#fff;cursor:pointer}
+#digna-portal .dp-chip.on{background:var(--navy);color:#fff}
+#digna-portal .dp-card{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 1px 0 var(--line);border:1px solid var(--line)}
+#digna-portal .dp-list{display:grid;gap:12px}
+#digna-portal .dp-pcard{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:start}
+#digna-portal .dp-av{width:52px;height:52px;border-radius:16px;background:var(--royal);color:#fff;display:grid;place-items:center;font-family:'Montserrat';font-weight:900;font-size:18px}
+#digna-portal .dp-pname{font-family:'Montserrat';font-weight:800;font-size:17px;color:var(--navy)}
+#digna-portal .dp-meta{color:var(--muted);font-size:14px}
+#digna-portal .dp-disc{display:inline-block;margin-top:6px;background:var(--lime);color:var(--navy);font-weight:700;border-radius:8px;padding:2px 10px;font-size:14px}
+#digna-portal .dp-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#digna-portal .dp-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#digna-portal .dp-stat{border-radius:20px;padding:16px;color:#fff;background:var(--royal)}
+#digna-portal .dp-stat.lime{background:var(--lime);color:var(--navy)}
+#digna-portal .dp-stat.navy{background:var(--navy)}
+#digna-portal .dp-stat b{display:block;font-family:'Montserrat';font-weight:900;font-size:26px;line-height:1.1}
+#digna-portal .dp-stat span{font-size:13px;opacity:.9}
+#digna-portal .dp-result{background:var(--navy);color:#fff;border-radius:24px;padding:20px;margin-top:16px}
+#digna-portal .dp-result .big{font-family:'Montserrat';font-weight:900;font-size:40px;color:var(--lime);line-height:1}
+#digna-portal .dp-tbl{width:100%;border-collapse:collapse;font-size:14px}
+#digna-portal .dp-tbl th,#digna-portal .dp-tbl td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+#digna-portal .dp-tbl th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase}
+#digna-portal .dp-tblwrap{overflow-x:auto}
+#digna-portal .dp-st{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;display:inline-block}
+#digna-portal .dp-st.pendente{background:#FFF1CC;color:#7A5400}
+#digna-portal .dp-st.confirmado{background:#D7F5E4;color:#0F6B3A}
+#digna-portal .dp-st.cancelado{background:#F9DADA;color:#8A1F1F}
+#digna-portal .dp-note{background:#EAF4FF;border-left:4px solid var(--primary);padding:10px 12px;border-radius:10px;font-size:14px;margin-top:12px}
+#digna-portal .dp-warn{background:#FFF6DD;border-left:4px solid var(--warn)}
+#digna-portal .dp-err{background:#FDE8E8;border-left:4px solid var(--danger)}
+#digna-portal .dp-empty{text-align:center;padding:32px 16px;color:var(--muted)}
+#digna-portal .dp-back{display:inline-block;margin:12px 16px 0;font-weight:700;color:var(--primary)}
+#digna-portal .dp-band{background:var(--lime);padding:20px 16px}
+#digna-portal .dp-band h2{color:var(--royal);font-size:26px}
+#digna-portal .dp-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:var(--navy);display:grid;grid-template-columns:repeat(4,1fr);z-index:50;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+#digna-portal .dp-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;color:#B9C3F5;font-size:12px;font-weight:600;padding:6px 0;border-radius:12px}
+#digna-portal .dp-nav a span{font-size:20px;line-height:1}
+#digna-portal .dp-nav a.on{color:var(--navy);background:var(--lime)}
+#digna-portal.dp-wide .dp-nav{max-width:1100px}
+#digna-portal .dp-admintabs{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;background:var(--royal)}
+#digna-portal .dp-admintabs a{color:#fff;font-weight:700;font-size:14px;padding:8px 14px;border-radius:999px;white-space:nowrap}
+#digna-portal .dp-admintabs a.on{background:var(--lime);color:var(--navy)}
+#digna-portal .dp-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90%}
+#digna-portal .dp-toast.show{opacity:1}
+#digna-portal .dp-loading{padding:40px;text-align:center;color:var(--muted)}
+#digna-portal .dp-bars{display:grid;gap:6px}
+#digna-portal .dp-barrow{display:grid;grid-template-columns:110px 1fr 70px;gap:8px;align-items:center;font-size:13px}
+#digna-portal .dp-barrow i{display:block;height:14px;border-radius:7px;background:var(--primary)}
+@media (min-width:800px){#digna-portal.dp-wide .dp-list.cols{grid-template-columns:1fr 1fr}}
+</style>
+
+<script>
+(function(){
+'use strict';
+/* ================== CONFIGURAÇÃO ================== */
+var API_BASE_URL = '';           // ex.: 'https://api-beneficios.seudominio.com.br'. Vazio = modo demonstração local.
+var DEMO = !API_BASE_URL;
+var root = document.getElementById('digna-portal');
+var view = document.getElementById('dp-view');
+
+/* ================== UTILITÁRIOS ================== */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function norm(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim()}
+var BRL=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+function money(c){return c==null?'não informado':BRL.format(c/100)}           // valores guardados em centavos (inteiros)
+function toCents(v){if(v==null||v==='')return null;var n=Number(String(v).replace(/\s|R\$/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));return isFinite(n)?Math.round(n*100):NaN}
+function dateBR(iso){if(!iso)return '';var p=iso.slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+function uid(p){return (p||'id')+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function initials(n){return norm(n).replace(/[^a-z ]/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w[0].toUpperCase()}).join('')||'D'}
+function toast(m){var t=document.getElementById('dp-toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show')},2600)}
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem('dp_'+k));localStorage.setItem('dp_'+k,JSON.stringify(v))}catch(e){return null}}
+
+/* Interpreta a coluna "Porcentagem de Desconto" preservando o texto original */
+function parseDiscount(txt){
+  var t=norm(txt).replace(',','.');
+  if(!t)return{kind:'none'};
+  var nums=(t.match(/\d+(\.\d+)?/g)||[]).map(Number);
+  if(/\ba\b|-|ate/.test(t)&&nums.length>=2)return{kind:'range',min:nums[0],max:nums[1]};
+  if(/^ate/.test(t)&&nums.length===1)return{kind:'upto',max:nums[0]};
+  if(/variavel|servico/.test(t))return{kind:'byService'};
+  if(/^\d+(\.\d+)?\s*%?$/.test(t))return{kind:'fixed',pct:nums[0]};
+  return{kind:'none'};
+}
+
+/* ================== DADOS FICTÍCIOS [DEMO] ================== */
+var SEED_PARTNERS=[
+ ['Clínica Vida Plena [DEMO]','Fortaleza','CE','Av. Santos Dumont, 1500','Aldeota','Saúde','(85) 3333-0001','Clínica médica','20%','Sim','@vidaplena.demo'],
+ ['Laboratório Análise Certa [DEMO]','Fortaleza','CE','Rua Barão de Studart, 820','Meireles','Saúde','(85) 3333-0002','Laboratório','Até 30%','Sim','@analisecerta.demo'],
+ ['Ótica Bom Olhar [DEMO]','Fortaleza','CE','Rua Monsenhor Tabosa, 300','Praia de Iracema','Varejo','(85) 3333-0003','Ótica','15%','',''],
+ ['Odonto Sorriso [DEMO]','Caucaia','CE','Rua Coronel Correia, 45','Centro','Saúde','(85) 3333-0004','Odontologia','10% a 30%','',''],
+ ['Farmácia Saúde Já [DEMO]','Maracanaú','CE','Av. Central, 900','Centro','Varejo','(85) 3333-0005','Farmácia','Desconto variável por serviço','Sim','@saudeja.demo'],
+ ['Academia Corpo Ativo [DEMO]','Fortaleza','CE','Rua Ana Bilhar, 210','Varjota','Bem-estar','(85) 3333-0006','Academia','25%','',''],
+ ['Pet Amigo [DEMO]','Natal','RN','Av. Prudente de Morais, 1200','Lagoa Nova','Pet','(84) 3333-0007','Clínica veterinária','','','@petamigo.demo'],
+ ['Clínica Vida Plena Unidade 2 [DEMO]','Fortaleza','CE','Av. Bezerra de Menezes, 2000','São Gerardo','Saúde','(85) 3333-0008','Clínica médica','20%','','']
+];
+var SEED_SERVICES={ // condições por serviço complementadas pela equipe
+ 'Farmácia Saúde Já [DEMO]':[{name:'Medicamentos genéricos',pct:20},{name:'Medicamentos de marca',pct:10},{name:'Perfumaria',pct:5}],
+ 'Laboratório Análise Certa [DEMO]':[{name:'Exames de rotina',pct:30},{name:'Exames de imagem',pct:15}],
+ 'Odonto Sorriso [DEMO]':[{name:'Limpeza',pct:30},{name:'Restauração',pct:20},{name:'Ortodontia',pct:10}]
+};
+function seed(){
+  if(store('seeded'))return;
+  var ps=SEED_PARTNERS.map(function(r){return{id:uid('p'),name:r[0],city:r[1],uf:r[2],address:r[3],district:r[4],area:r[5],phone:r[6],category:r[7],discountText:r[8],highlight:r[9],instagram:r[10],whatsappConfirmed:false,active:true,services:SEED_SERVICES[r[0]]||[],notes:''}});
+  store('partners',ps);
+  store('clients',[
+    {id:'c1',cpf:'00000000191',name:'Ana Demo',contract:'CT-0001',beneficiaries:[{id:'b1',name:'Ana Demo (titular)'},{id:'b2',name:'Lucas Demo (dependente)'}]},
+    {id:'c2',cpf:'00000000272',name:'Bruno Demo',contract:'CT-0002',beneficiaries:[{id:'b3',name:'Bruno Demo (titular)'}]}
+  ]);
+  var p=ps;
+  store('usages',[
+    mkUsage({clientId:'c1',beneficiaryId:'b1',partner:p[0],date:'2026-10-05',item:'Consulta clínica geral',orig:20000,paid:16000,status:'confirmado',origin:'equipe'}),
+    mkUsage({clientId:'c1',beneficiaryId:'b2',partner:p[1],date:'2026-11-10',item:'Hemograma',orig:9000,paid:6300,status:'confirmado',origin:'equipe'}),
+    mkUsage({clientId:'c1',beneficiaryId:'b1',partner:p[2],date:'2026-11-20',item:'Armação de óculos',orig:null,paid:25000,status:'pendente',origin:'cliente'}),
+    mkUsage({clientId:'c2',beneficiaryId:'b3',partner:p[5],date:'2026-11-02',item:'Mensalidade',orig:12000,paid:9000,status:'confirmado',origin:'equipe'})
+  ]);
+  store('users',[{email:'parcerias@demo',pass:'demo',role:'parcerias',name:'Equipe Parcerias [DEMO]'},{email:'admin@demo',pass:'demo',role:'admin',name:'Admin [DEMO]'}]);
+  store('audit',[]);store('seeded',true);
+}
+function mkUsage(o){
+  var econ=(o.orig!=null&&o.paid!=null)?o.orig-o.paid:null;
+  return{id:o.id||uid('u'),clientId:o.clientId,beneficiaryId:o.beneficiaryId,
+    partnerId:o.partner.id,partnerSnapshot:{name:o.partner.name,city:o.partner.city,district:o.partner.district,category:o.partner.category,discountText:o.partner.discountText}, // preserva as condições da data
+    location:o.location||(o.partner.address+' · '+o.partner.city),date:o.date,item:o.item,discountType:o.discountType||'percentual',discountApplied:o.discountApplied||o.partner.discountText||'',
+    orig:o.orig,paid:o.paid,economy:econ,status:o.status||'pendente',origin:o.origin,createdBy:o.createdBy||o.origin,createdAt:new Date().toISOString(),notes:o.notes||'',history:[]};
+}
+
+/* ================== CAMADA DE DADOS ==================
+   Todas as telas chamam api(...). Em modo DEMO responde com localStorage.
+   Em produção, cada chamada vira um fetch ao backend, que valida sessão e permissões no servidor. */
+function api(action,payload){
+  if(!DEMO){
+    return fetch(API_BASE_URL+'/api/'+action,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload||{})})
+      .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Erro '+r.status);return j})});
+  }
+  return new Promise(function(res,rej){setTimeout(function(){try{res(demoApi(action,payload||{}))}catch(e){rej(e)}},120)});
+}
+function session(){return store('session')}
+function need(roles){var s=session();if(!s||roles.indexOf(s.role)<0)throw new Error('Acesso não autorizado');return s}
+function demoApi(a,p){
+  var parts=store('partners')||[],usages=store('usages')||[],clients=store('clients')||[];
+  switch(a){
+  case 'partners.public':return parts.filter(function(x){return x.active});
+  case 'partners.all':need(['parcerias','admin']);return parts;
+  case 'partners.save':need(['parcerias','admin']);var i=parts.findIndex(function(x){return x.id===p.id});if(i>=0)parts[i]=p;else parts.push(p);store('partners',parts);return p;
+  case 'partners.import':need(['parcerias','admin']);
+    var r={created:0,updated:0,ignored:0,rejected:0};
+    p.rows.forEach(function(row){
+      if(row.action==='reject'){r.rejected++;return}
+      if(row.action==='ignore'){r.ignored++;return}
+      if(row.action==='update'&&row.matchId){var k=parts.findIndex(function(x){return x.id===row.matchId});Object.keys(row.data).forEach(function(f){if(row.data[f]!=='')parts[k][f]=row.data[f]});r.updated++;return}
+      parts.push(Object.assign({id:uid('p'),active:true,services:[],whatsappConfirmed:false,notes:''},row.data));r.created++;
+    });store('partners',parts);return r;
+  case 'auth.client':var c=clients.find(function(x){return x.cpf===String(p.cpf).replace(/\D/g,'')});if(!c)throw new Error('CPF não encontrado na base de clientes [DEMO]');store('session',{role:'cliente',clientId:c.id,name:c.name});return session();
+  case 'auth.staff':var u=(store('users')||[]).find(function(x){return x.email===p.email&&x.pass===p.pass});if(!u)throw new Error('Credenciais inválidas');store('session',{role:u.role,name:u.name,email:u.email});return session();
+  case 'auth.logout':store('session',null);return true;
+  case 'me':var s=need(['cliente']);var cl=clients.find(function(x){return x.id===s.clientId});
+    return{client:cl,usages:usages.filter(function(u){return u.clientId===cl.id}).sort(function(a,b){return b.date.localeCompare(a.date)})};
+  case 'usage.create':var s2=need(['cliente','parcerias','admin']);
+    if(s2.role==='cliente'){p.clientId=s2.clientId;p.status='pendente';p.origin='cliente'}else{p.origin='equipe'}
+    if(usages.some(function(u){return u.idem&&u.idem===p.idem}))return{duplicate:'idem'};      // evita reenvio/clique duplo
+    var part=parts.find(function(x){return x.id===p.partnerId});var nu=mkUsage(Object.assign({},p,{partner:part,createdBy:s2.name}));nu.idem=p.idem;
+    usages.push(nu);store('usages',usages);return nu;
+  case 'usage.list':need(['parcerias','admin']);return usages;
+  case 'usage.setStatus':var s3=need(['parcerias','admin']);var u2=usages.find(function(x){return x.id===p.id});
+    u2.history.push({at:new Date().toISOString(),by:s3.name,from:u2.status,to:p.status,reason:p.reason||''});u2.status=p.status;store('usages',usages);return u2;
+  case 'clients.list':need(['parcerias','admin']);return clients;
+  default:throw new Error('Ação desconhecida: '+a);
+  }
+}
+
+/* ================== ROTEADOR ================== */
+var routes={};
+function route(name,fn){routes[name]=fn}
+function go(h){location.hash=h}
+function render(){
+  var h=location.hash.replace(/^#\/?/,'')||'';var parts=h.split('?')[0].split('/');var q={};
+  (h.split('?')[1]||'').split('&').forEach(function(kv){if(kv){var a=kv.split('=');q[decodeURIComponent(a[0])]=decodeURIComponent(a[1]||'')}});
+  var name=parts[0]||'home';var fn=routes[name]||routes.home;
+  root.classList.toggle('dp-wide',name==='admin');
+  document.getElementById('dp-nav').style.display=name==='admin'?'none':'';
+  [].forEach.call(document.querySelectorAll('#dp-nav a'),function(a){a.classList.toggle('on',a.dataset.r===name||(name==='parceiro'&&a.dataset.r==='parceiros'))});
+  view.innerHTML='<div class="dp-loading">Carregando…</div>';
+  Promise.resolve(fn(parts.slice(1),q)).catch(function(e){view.innerHTML='<div class="dp-sec"><div class="dp-note dp-err">'+esc(e.message)+'</div></div>'});
+  window.scrollTo(0,root.offsetTop);
+}
+document.getElementById('dp-mode').textContent=DEMO?'Demonstração':'Benefícios';
+
+/* ================== COMPONENTES ================== */
+function partnerCard(p){
+  return '<a class="dp-card dp-pcard" href="#/parceiro/'+p.id+'"><div class="dp-av">'+esc(initials(p.name))+'</div><div>'+
+   '<div class="dp-pname">'+esc(p.name)+'</div><div class="dp-meta">'+esc([p.category,p.area].filter(Boolean).join(' · '))+'</div>'+
+   '<div class="dp-meta">'+esc([p.district,p.city].filter(Boolean).join(', '))+'</div>'+
+   (p.discountText?'<span class="dp-disc">'+esc(p.discountText)+'</span>':'')+
+   '<div class="dp-row"><span class="dp-btn sm blue">Ver parceiro</span></div></div></a>';
+}
+function statusTag(s){return '<span class="dp-st '+s+'">'+s+'</span>'}
+function totals(us){var c=us.filter(function(u){return u.status==='confirmado'});return{count:c.length,economy:c.reduce(function(a,u){return a+(u.economy>0?u.economy:0)},0)}}
+
+/* ================== TELAS DO CLIENTE ================== */
+route('home',function(){
+  return api('partners.public').then(function(ps){
+    var s=session(),cats=uniq(ps.map(function(p){return p.category})),cities=uniq(ps.map(function(p){return p.city}));
+    var hl=ps.filter(function(p){return norm(p.highlight)==='sim'}).slice(0,3);
+    var html='<section class="dp-hero"><div class="dp-pills"><span class="dp-pill">mais benefícios</span><span class="dp-dot"></span><span class="dp-bar"></span></div>'+
+      '<div class="dp-outline">Economize</div><div class="dp-solid">com Digna</div>'+
+      '<p>Descontos em clínicas, laboratórios e parceiros perto de você.</p>'+
+      '<form class="dp-search" id="hs"><input name="q" placeholder="Buscar parceiro" aria-label="Buscar parceiro"><button class="dp-btn">Buscar</button></form></section>';
+    if(s&&s.role==='cliente'){
+      html+='<div id="dp-me" class="dp-sec"><div class="dp-loading">Carregando sua economia…</div></div>';
+    }
+    html+='<div class="dp-sec"><label for="hc">Sua cidade</label><select id="hc"><option value="">Todas as cidades</option>'+cities.map(function(c){return '<option>'+esc(c)+'</option>'}).join('')+'</select>'+
+      '<h2 class="dp-h" style="margin-top:20px">Categorias</h2><div class="dp-chips">'+cats.map(function(c){return '<a class="dp-chip" href="#/parceiros?category='+encodeURIComponent(c)+'">'+esc(c)+'</a>'}).join('')+'</div></div>'+
+      '<div class="dp-band"><h2>Quanto você economiza?</h2><p style="margin:6px 0 12px;color:var(--navy)">Simule o desconto antes de ir ao parceiro.</p><a class="dp-btn navy" href="#/descontometro">Abrir descontômetro</a></div>';
+    if(hl.length)html+='<div class="dp-sec"><h2 class="dp-h">Parceiros em destaque</h2><div class="dp-note dp-warn" style="margin:0 0 12px">Seção provisória: o significado da coluna “Destaque” ainda precisa ser confirmado.</div><div class="dp-list">'+hl.map(partnerCard).join('')+'</div></div>';
+    html+='<div class="dp-sec"><a class="dp-btn ghost full" href="#/conta">Ver meu histórico</a></div>';
+    view.innerHTML=html;
+    document.getElementById('hs').onsubmit=function(e){e.preventDefault();go('/parceiros?q='+encodeURIComponent(this.q.value))};
+    document.getElementById('hc').onchange=function(){if(this.value)go('/parceiros?city='+encodeURIComponent(this.value))};
+    if(s&&s.role==='cliente')api('me').then(function(d){var t=totals(d.usages);
+      document.getElementById('dp-me').innerHTML='<h2 class="dp-h">Olá, '+esc(d.client.name.split(' ')[0])+'</h2>'+(t.count?'<div class="dp-grid2"><div class="dp-stat lime"><b>'+money(t.economy)+'</b><span>economia confirmada</span></div><div class="dp-stat navy"><b>'+t.count+'</b><span>utilizações confirmadas</span></div></div>':'<div class="dp-card">Você ainda não tem utilizações confirmadas. Conheça os parceiros e comece a economizar.</div>')});
+  });
+});
+function uniq(a){return a.filter(Boolean).filter(function(v,i,s){return s.indexOf(v)===i}).sort(function(a,b){return a.localeCompare(b,'pt-BR')})}
+
+route('parceiros',function(_,q){
+  return api('partners.public').then(function(ps){
+    var f={q:q.q||'',uf:q.uf||'',city:q.city||'',district:q.district||'',area:q.area||'',category:q.category||''};
+    var keys=[['uf','Estado'],['city','Cidade'],['district','Bairro'],['area','Área'],['category','Categoria']];
+    function match(p,skip){return keys.every(function(k){return k[0]===skip||!f[k[0]]||p[k[0]]===f[k[0]]})&&(!f.q||norm(p.name).indexOf(norm(f.q))>=0)}
+    function draw(){
+      var res=ps.filter(function(p){return match(p)});
+      view.innerHTML='<div class="dp-sec"><h1 class="dp-h" style="font-size:28px">Parceiros</h1><input id="fq" placeholder="Buscar por nome" value="'+esc(f.q)+'" aria-label="Buscar por nome">'+
+        '<div class="dp-grid2" style="margin-top:4px">'+keys.map(function(k){
+          var opts=uniq(ps.filter(function(p){return match(p,k[0])}).map(function(p){return p[k[0]]}));  // só opções compatíveis
+          return '<div><label for="f_'+k[0]+'">'+k[1]+'</label><select id="f_'+k[0]+'" data-k="'+k[0]+'"><option value="">Todos</option>'+opts.map(function(o){return '<option'+(o===f[k[0]]?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select></div>'}).join('')+
+        '</div><p class="dp-meta" style="margin:14px 0 8px">'+res.length+' parceiro(s)</p><div class="dp-list">'+(res.length?res.map(partnerCard).join(''):'<div class="dp-empty">Nenhum parceiro encontrado com esses filtros.<br><button class="dp-btn sm ghost" id="fclr" style="margin-top:12px">Limpar filtros</button></div>')+'</div></div>';
+      var inp=document.getElementById('fq');inp.oninput=function(){f.q=this.value;var pos=this.selectionStart;draw();var n=document.getElementById('fq');n.focus();n.setSelectionRange(pos,pos)};
+      [].forEach.call(view.querySelectorAll('select[data-k]'),function(s){s.onchange=function(){f[s.dataset.k]=s.value;draw()}});
+      var c=document.getElementById('fclr');if(c)c.onclick=function(){Object.keys(f).forEach(function(k){f[k]=''});draw()};
+    }
+    draw();
+  });
+});
+
+route('parceiro',function(args){
+  return api('partners.public').then(function(ps){
+    var p=ps.find(function(x){return x.id===args[0]});
+    if(!p){view.innerHTML='<div class="dp-empty">Parceiro não encontrado ou inativo.</div>';return}
+    var addr=[p.address,p.district,p.city,p.uf].filter(Boolean).join(', '),tel=String(p.phone||'').replace(/\D/g,''),ig=String(p.instagram||'').replace(/^@|https?:\/\/(www\.)?instagram\.com\//g,'').replace(/\/$/,'');
+    view.innerHTML='<a class="dp-back" href="#/parceiros">← Parceiros</a><section class="dp-hero" style="margin-top:12px"><div class="dp-pills"><span class="dp-pill">'+esc(p.category||'Parceiro')+'</span>'+(p.area?'<span class="dp-pill" style="background:var(--sky);color:#fff">'+esc(p.area)+'</span>':'')+'</div>'+
+      '<h1 style="font-size:30px;position:relative;z-index:1">'+esc(p.name)+'</h1>'+(p.discountText?'<div class="dp-solid" style="font-size:34px;margin-top:10px">'+esc(p.discountText)+'</div><p style="margin-top:4px">de desconto para clientes Digna</p>':'<p>Consulte o parceiro sobre as condições.</p>')+'</section>'+
+      '<div class="dp-sec dp-list">'+
+      (addr?'<div class="dp-card"><div class="dp-meta">Endereço</div><div style="font-weight:600">'+esc(addr)+'</div></div>':'')+
+      (p.phone?'<div class="dp-card"><div class="dp-meta">Telefone</div><div style="font-weight:600">'+esc(p.phone)+'</div></div>':'')+
+      (p.services&&p.services.length?'<div class="dp-card"><div class="dp-meta">Condições por serviço</div>'+p.services.map(function(s){return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>'+esc(s.name)+'</span><b>'+s.pct+'%</b></div>'}).join('')+'</div>':'')+
+      (p.notes?'<div class="dp-card"><div class="dp-meta">Condições adicionais</div>'+esc(p.notes)+'</div>':'')+
+      '<div class="dp-grid2">'+
+      (addr?'<a class="dp-btn navy" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(addr)+'">Abrir no mapa</a>':'')+
+      (tel?'<a class="dp-btn navy" href="tel:'+tel+'">Ligar</a>':'')+
+      (ig?'<a class="dp-btn navy" target="_blank" rel="noopener" href="https://instagram.com/'+encodeURIComponent(ig)+'">Ver Instagram</a>':'')+
+      (p.whatsappConfirmed&&tel?'<a class="dp-btn navy" target="_blank" rel="noopener" href="https://wa.me/55'+tel+'">WhatsApp</a>':'')+
+      '<a class="dp-btn" href="#/descontometro?p='+p.id+'">Calcular desconto</a></div></div>';
+  });
+});
+
+route('descontometro',function(_,q){
+  return api('partners.public').then(function(ps){
+    var st={pid:q.p||'',val:'',pct:null,svc:''};
+    function draw(){
+      var p=ps.find(function(x){return x.id===st.pid}),d=p?parseDiscount(p.discountText):null,pctSel='',info='';
+      if(p){
+        if(d.kind==='fixed'){st.pct=d.pct;info='<div class="dp-note">Desconto cadastrado: <b>'+esc(p.discountText)+'</b></div>'}
+        else if(p.services.length||d.kind==='byService'){
+          info='<div class="dp-note">O desconto varia por serviço. Escolha o serviço abaixo.</div>';
+          pctSel='<label for="dsv">Serviço</label><select id="dsv"><option value="">Selecione</option>'+p.services.map(function(s,i){return '<option value="'+i+'"'+(String(i)===st.svc?' selected':'')+'>'+esc(s.name)+' · '+s.pct+'%</option>'}).join('')+'</select>';
+          st.pct=st.svc!==''&&p.services[st.svc]?p.services[st.svc].pct:null;
+          if(!p.services.length)info='<div class="dp-note dp-warn">Desconto variável por serviço. Consulte o parceiro para saber a condição.</div>';
+        }
+        else if(d.kind==='upto'||d.kind==='range'){
+          info='<div class="dp-note dp-warn">Condição cadastrada: <b>'+esc(p.discountText)+'</b>. O percentual depende do serviço. Informe o desconto que o parceiro confirmou para você.</div>';
+          pctSel='<label for="dpc">Desconto aplicável (%)</label><input id="dpc" inputmode="decimal" placeholder="'+(d.kind==='range'?'Entre '+d.min+' e '+d.max:'Até '+d.max)+'" value="'+(st.pct==null?'':st.pct)+'">';
+        }
+        else{st.pct=null;info='<div class="dp-note dp-warn">Este parceiro não tem um percentual calculável cadastrado. Consulte o parceiro.</div>'}
+      }
+      var cents=toCents(st.val),ok=p&&st.pct!=null&&cents>0&&st.pct>0&&st.pct<=100,eco=ok?Math.round(cents*st.pct/100):0;
+      view.innerHTML='<section class="dp-hero"><div class="dp-outline" style="font-size:34px">Descon</div><div class="dp-solid" style="font-size:34px">tômetro</div><p>Simule quanto você economiza com o Digna.</p></section><div class="dp-sec">'+
+        '<label for="dpp">Parceiro</label><select id="dpp"><option value="">Selecione o parceiro</option>'+ps.map(function(x){return '<option value="'+x.id+'"'+(x.id===st.pid?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select>'+info+pctSel+
+        '<label for="dpv">Valor original (R$)</label><input id="dpv" inputmode="decimal" placeholder="Ex.: 200,00" value="'+esc(st.val)+'">'+
+        (ok?'<div class="dp-result"><div class="dp-meta" style="color:#B9C3F5">Economia estimada</div><div class="big">'+money(eco)+'</div>'+
+          '<table class="dp-tbl" style="color:#fff;margin-top:14px"><tr><td>Valor original</td><td style="text-align:right">'+money(cents)+'</td></tr><tr><td>Desconto aplicável</td><td style="text-align:right">'+String(st.pct).replace('.',',')+'%</td></tr><tr><td><b>Valor estimado com Digna</b></td><td style="text-align:right"><b>'+money(cents-eco)+'</b></td></tr></table>'+
+          '<p style="font-size:12px;margin-top:10px;opacity:.8">Simulação ilustrativa. Não gera registro de utilização nem altera sua economia acumulada.</p></div>'
+          :(st.val&&!(cents>0)?'<div class="dp-note dp-err">Informe um valor válido maior que zero.</div>':''))+'</div>';
+      var el;
+      document.getElementById('dpp').onchange=function(){st.pid=this.value;st.pct=null;st.svc='';draw()};
+      el=document.getElementById('dpv');el.oninput=function(){st.val=this.value;redraw('dpv')};
+      if(el=document.getElementById('dsv'))el.onchange=function(){st.svc=this.value;draw()};
+      if(el=document.getElementById('dpc'))el.oninput=function(){var n=Number(this.value.replace(',','.'));st.pct=this.value&&isFinite(n)?n:null;if(d&&d.max&&n>d.max)st.pct=null;redraw('dpc')};
+    }
+    function redraw(id){var e=document.getElementById(id),pos=e.selectionStart;draw();var n=document.getElementById(id);n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}
+    draw();
+  });
+});
+
+route('conta',function(args,q){
+  var s=session();
+  if(!s||s.role!=='cliente'){
+    view.innerHTML='<section class="dp-hero"><div class="dp-solid" style="font-size:32px">Minha conta</div><p>Acesse para ver seu histórico e registrar utilizações.</p></section><div class="dp-sec"><form id="lf" class="dp-card">'+
+      '<label for="lcpf">CPF do titular</label><input id="lcpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required>'+
+      (DEMO?'<div class="dp-note">Demonstração: use 000.000.001-91 (Ana Demo). No backend real o acesso terá confirmação por código enviado ao contato cadastrado.</div>':'')+
+      '<button class="dp-btn full" style="margin-top:14px">Entrar</button></form><p class="dp-meta" style="margin-top:16px;text-align:center"><a href="#/admin" style="color:var(--primary);font-weight:700">Acesso da equipe Parcerias</a></p></div>';
+    document.getElementById('lf').onsubmit=function(e){e.preventDefault();api('auth.client',{cpf:document.getElementById('lcpf').value}).then(function(){toast('Bem-vinda(o)!');render()}).catch(function(err){toast(err.message)})};
+    return;
+  }
+  if(args[0]==='registrar')return registerForm('cliente');
+  return api('me').then(function(d){
+    var from=q.de||'',to=q.ate||'';var us=d.usages.filter(function(u){return(!from||u.date>=from)&&(!to||u.date<=to)}),t=totals(us);
+    var ben={};d.client.beneficiaries.forEach(function(b){ben[b.id]=b.name});
+    view.innerHTML='<section class="dp-hero"><div class="dp-pills"><span class="dp-pill">contrato '+esc(d.client.contract||'')+'</span></div><h1 style="font-size:28px;position:relative;z-index:1">Olá, '+esc(d.client.name)+'</h1></section><div class="dp-sec">'+
+      '<div class="dp-grid2"><div class="dp-stat lime"><b>'+money(t.economy)+'</b><span>economia confirmada</span></div><div class="dp-stat navy"><b>'+t.count+'</b><span>utilizações confirmadas</span></div></div>'+
+      '<a class="dp-btn blue full" style="margin-top:12px" href="#/conta/registrar">Registrar utilização</a>'+
+      '<h2 class="dp-h" style="margin-top:22px">Meu histórico</h2><div class="dp-grid2"><div><label for="hde">De</label><input type="date" id="hde" value="'+from+'"></div><div><label for="hate">Até</label><input type="date" id="hate" value="'+to+'"></div></div>'+
+      '<div class="dp-list" style="margin-top:14px">'+(us.length?us.map(function(u){return '<div class="dp-card"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(u.partnerSnapshot.name)+'</b>'+statusTag(u.status)+'</div>'+
+        '<div class="dp-meta">'+dateBR(u.date)+' · '+esc(u.location)+'</div><div class="dp-meta">'+esc(ben[u.beneficiaryId]||'')+' · '+esc(u.item)+'</div>'+
+        '<div class="dp-row" style="font-size:14px"><span>Original: <b>'+money(u.orig)+'</b></span><span>Pago: <b>'+money(u.paid)+'</b></span><span>Economia: <b>'+money(u.economy)+'</b></span></div></div>'}).join(''):'<div class="dp-empty">Nenhuma utilização no período. Conheça os parceiros e comece a economizar.</div>')+'</div>'+
+      '<button class="dp-btn ghost full" id="lo" style="margin-top:20px">Sair</button></div>';
+    function f(){go('/conta?de='+document.getElementById('hde').value+'&ate='+document.getElementById('hate').value)}
+    document.getElementById('hde').onchange=f;document.getElementById('hate').onchange=f;
+    document.getElementById('lo').onclick=function(){api('auth.logout').then(function(){go('/')})};
+  });
+});
+
+/* Formulário de utilização (cliente envia como pendente; equipe pode confirmar direto) */
+function registerForm(mode){
+  return Promise.all([api('partners.public'),mode==='cliente'?api('me'):api('clients.list')]).then(function(r){
+    var ps=r[0],clients=mode==='cliente'?[r[1].client]:r[1],idem=uid('k');
+    var back=mode==='cliente'?'#/conta':'#/admin/utilizacoes';
+    view.innerHTML=(mode==='cliente'?'<a class="dp-back" href="'+back+'">← Minha conta</a>':'')+'<div class="dp-sec"><h1 class="dp-h" style="font-size:26px">Registrar utilização</h1><form id="rf" class="dp-card">'+
+      (mode!=='cliente'?'<label for="rc">Cliente</label><select id="rc" required><option value="">Selecione</option>'+clients.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+' · '+esc(c.contract)+'</option>'}).join('')+'</select>':'')+
+      '<label for="rb">Beneficiário</label><select id="rb" required></select>'+
+      '<label for="rp">Parceiro</label><select id="rp" required><option value="">Selecione</option>'+ps.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+' · '+esc(p.city)+'</option>'}).join('')+'</select>'+
+      '<label for="rd">Data da utilização</label><input type="date" id="rd" required max="'+new Date().toISOString().slice(0,10)+'">'+
+      '<label for="ri">Serviço ou produto</label><input id="ri" required maxlength="120" placeholder="Ex.: Consulta, armação de óculos">'+
+      '<div class="dp-grid2"><div><label for="ro">Valor original (opcional)</label><input id="ro" inputmode="decimal" placeholder="R$"></div><div><label for="rv">Valor pago</label><input id="rv" inputmode="decimal" placeholder="R$" required></div></div>'+
+      '<div id="rcalc"></div><label for="rn">Observações (opcional)</label><textarea id="rn" rows="2" maxlength="300" placeholder="Não informe diagnósticos ou resultados de exames"></textarea>'+
+      (mode!=='cliente'?'<label for="rs">Status</label><select id="rs"><option value="pendente">Pendente</option><option value="confirmado">Confirmado</option></select>':'<div class="dp-note">Seu registro será enviado como pendente e entra na sua economia após a confirmação da equipe.</div>')+
+      '<button class="dp-btn full" id="rsub" style="margin-top:16px">'+(mode==='cliente'?'Enviar para análise':'Salvar')+'</button></form></div>';
+    var rb=document.getElementById('rb');
+    function fillBen(cid){var c=clients.find(function(x){return x.id===cid});rb.innerHTML='<option value="">Selecione</option>'+(c?c.beneficiaries.map(function(b){return '<option value="'+b.id+'">'+esc(b.name)+'</option>'}).join(''):'')}
+    if(mode==='cliente')fillBen(clients[0].id);else document.getElementById('rc').onchange=function(){fillBen(this.value)};
+    function calc(){var o=toCents(document.getElementById('ro').value),v=toCents(document.getElementById('rv').value),el=document.getElementById('rcalc');
+      if(isNaN(o)||isNaN(v)||(v!=null&&v<0)||(o!=null&&o<0))return el.innerHTML='<div class="dp-note dp-err">Valores inválidos.</div>',false;
+      if(o!=null&&v!=null&&v>o)return el.innerHTML='<div class="dp-note dp-err">O valor pago é maior que o original. Corrija os valores.</div>',false;
+      if(o>0&&v!=null){var e=o-v;el.innerHTML='<div class="dp-note">Economia: <b>'+money(e)+'</b> · '+(e/o*100).toFixed(1).replace('.',',')+'% efetivo</div>'}
+      else el.innerHTML=v!=null?'<div class="dp-note">Sem valor original: economia ficará como não informada.</div>':'';return true}
+    document.getElementById('ro').oninput=calc;document.getElementById('rv').oninput=calc;
+    document.getElementById('rf').onsubmit=function(e){e.preventDefault();if(!calc())return;var btn=document.getElementById('rsub');btn.disabled=true;
+      var pl={idem:idem,clientId:mode==='cliente'?clients[0].id:document.getElementById('rc').value,beneficiaryId:rb.value,partnerId:document.getElementById('rp').value,date:document.getElementById('rd').value,
+        item:document.getElementById('ri').value.trim(),orig:toCents(document.getElementById('ro').value),paid:toCents(document.getElementById('rv').value),notes:document.getElementById('rn').value.trim(),status:mode==='cliente'?'pendente':document.getElementById('rs').value};
+      api('usage.list').catch(function(){return[]}).then(function(all){
+        var dup=(all||[]).some(function(u){return u.clientId===pl.clientId&&u.partnerId===pl.partnerId&&u.date===pl.date&&u.paid===pl.paid&&u.status!=='cancelado'});
+        if(dup&&!confirm('Já existe um registro parecido (mesmo cliente, parceiro, data e valor). Salvar mesmo assim?')){btn.disabled=false;return}
+        return api('usage.create',pl).then(function(){toast(mode==='cliente'?'Enviado para análise':'Utilização salva');location.hash=back});
+      }).catch(function(err){btn.disabled=false;toast(err.message)});
+    };
+  });
+}
+
+/* ================== ÁREA DE PARCERIAS ================== */
+route('admin',function(args,q){
+  var s=session();
+  if(!s||(s.role!=='parcerias'&&s.role!=='admin')){
+    view.innerHTML='<div class="dp-sec" style="max-width:420px;margin:0 auto"><h1 class="dp-h" style="font-size:28px;margin-top:20px">Área de Parcerias</h1><form id="af" class="dp-card">'+
+      '<label for="ae">E-mail</label><input id="ae" type="email" autocomplete="username" required><label for="ap">Senha</label><input id="ap" type="password" autocomplete="current-password" required>'+
+      (DEMO?'<div class="dp-note">Demonstração: parcerias@demo / demo</div>':'')+'<button class="dp-btn full" style="margin-top:14px">Entrar</button></form><a class="dp-back" href="#/">← Voltar ao portal</a></div>';
+    document.getElementById('af').onsubmit=function(e){e.preventDefault();api('auth.staff',{email:document.getElementById('ae').value,pass:document.getElementById('ap').value}).then(render).catch(function(err){toast(err.message)})};
+    return;
+  }
+  var tab=args[0]||'visao',tabs=[['visao','Visão geral'],['parceiros','Parceiros'],['importar','Importar'],['utilizacoes','Utilizações'],['pendencias','Pendências'],['clientes','Clientes']];
+  var nav='<div class="dp-admintabs">'+tabs.map(function(t){return '<a href="#/admin/'+t[0]+'" class="'+(t[0]===tab?'on':'')+'">'+t[1]+'</a>'}).join('')+'<a href="#" id="alo">Sair</a></div>';
+  var h=admin[tab]||admin.visao;
+  return Promise.resolve(h(args.slice(1),q)).then(function(body){if(body!=null)view.innerHTML=nav+'<div class="dp-sec">'+body+'</div>';bindAdmin(tab);
+    var lo=document.getElementById('alo');if(lo)lo.onclick=function(e){e.preventDefault();api('auth.logout').then(function(){go('/')})}});
+});
+var admin={},adminBind={};
+function bindAdmin(t){if(adminBind[t])adminBind[t]()}
+function filt(us,q){return us.filter(function(u){return(!q.de||u.date>=q.de)&&(!q.ate||u.date<=q.ate)&&(!q.status||u.status===q.status)&&(!q.partner||u.partnerId===q.partner)&&(!q.client||u.clientId===q.client)&&(!q.city||u.partnerSnapshot.city===q.city)&&(!q.category||u.partnerSnapshot.category===q.category)})}
+
+admin.visao=function(_,q){
+  return api('usage.list').then(function(all){
+    var us=filt(all,q),c=us.filter(function(u){return u.status==='confirmado'}),withE=c.filter(function(u){return u.economy!=null});
+    var eco=withE.reduce(function(a,u){return a+u.economy},0);
+    function cnt(arr,key){var m={};arr.forEach(function(u){var k=key(u);m[k]=(m[k]||0)+1});return m}
+    var byP={},ecoP={};c.forEach(function(u){byP[u.partnerSnapshot.name]=(byP[u.partnerSnapshot.name]||0)+1;if(u.economy!=null)ecoP[u.partnerSnapshot.name]=(ecoP[u.partnerSnapshot.name]||0)+u.economy});
+    var months={};c.forEach(function(u){var m=u.date.slice(0,7);months[m]=months[m]||{n:0,cl:{},e:0};months[m].n++;months[m].cl[u.clientId]=1;months[m].e+=u.economy||0});
+    function bars(obj,fmt){var arr=Object.keys(obj).map(function(k){return[k,obj[k]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,5),mx=arr.length?arr[0][1]:1;
+      return '<div class="dp-bars">'+(arr.map(function(a){return '<div class="dp-barrow"><span>'+esc(a[0].replace(' [DEMO]',''))+'</span><i style="width:'+Math.max(4,a[1]/mx*100)+'%"></i><b>'+fmt(a[1])+'</b></div>'}).join('')||'<p class="dp-meta">Sem dados</p>')+'</div>'}
+    function stat(v,l,cl){return '<div class="dp-stat '+(cl||'')+'"><b>'+v+'</b><span>'+l+'</span></div>'}
+    return periodForm(q,'visao')+'<div class="dp-grid2" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">'+
+      stat(c.length,'utilizações confirmadas','navy')+stat(Object.keys(cnt(c,function(u){return u.clientId})).length,'clientes que utilizaram')+
+      stat(Object.keys(cnt(c,function(u){return u.beneficiaryId})).length,'beneficiários que utilizaram')+stat(money(eco),'economia total','lime')+
+      stat(withE.length?money(Math.round(eco/withE.length)):'—','economia média')+stat(c.length-withE.length,'sem economia informada','navy')+
+      stat(Object.keys(byP).length,'parceiros utilizados')+stat(all.filter(function(u){return u.status==='pendente'}).length,'pendências','lime')+'</div>'+
+      '<div class="dp-grid2" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"><div class="dp-card"><h3 style="margin-bottom:10px">Mais utilizados</h3>'+bars(byP,String)+'</div><div class="dp-card"><h3 style="margin-bottom:10px">Maior economia</h3>'+bars(ecoP,money)+'</div></div>'+
+      '<div class="dp-card" style="margin-top:14px"><h3 style="margin-bottom:10px">Evolução mensal</h3><div class="dp-tblwrap"><table class="dp-tbl"><tr><th>Mês</th><th>Utilizações</th><th>Clientes</th><th>Economia</th></tr>'+
+      Object.keys(months).sort().map(function(m){return '<tr><td>'+m.slice(5)+'/'+m.slice(0,4)+'</td><td>'+months[m].n+'</td><td>'+Object.keys(months[m].cl).length+'</td><td>'+money(months[m].e)+'</td></tr>'}).join('')+'</table></div></div>'+
+      '<div class="dp-note">Taxa de utilização da base não é exibida até existir fonte confiável de clientes elegíveis no período.</div>';
+  });
+};
+function periodForm(q,tab,extra){return '<form id="pf" class="dp-grid2" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));align-items:end"><div><label>De</label><input type="date" name="de" value="'+(q.de||'')+'"></div><div><label>Até</label><input type="date" name="ate" value="'+(q.ate||'')+'"></div>'+(extra||'')+'<button class="dp-btn sm navy" style="min-height:48px">Filtrar</button></form>'}
+adminBind.visao=function(){bindPeriod('visao')};
+function bindPeriod(tab){var f=document.getElementById('pf');if(!f)return;f.onsubmit=function(e){e.preventDefault();var qs=[].map.call(f.elements,function(el){return el.name&&el.value?el.name+'='+encodeURIComponent(el.value):''}).filter(Boolean).join('&');go('/admin/'+tab+'?'+qs)}}
+
+admin.parceiros=function(args){
+  return api('partners.all').then(function(ps){
+    if(args[0])return partnerEdit(ps.find(function(p){return p.id===args[0]})||{id:uid('p'),active:true,services:[],name:''});
+    adminBind.parceiros=function(){[].forEach.call(view.querySelectorAll('[data-tg]'),function(b){b.onclick=function(){var p=ps.find(function(x){return x.id===b.dataset.tg});p.active=!p.active;api('partners.save',p).then(function(){toast(p.active?'Parceiro ativado':'Parceiro desativado');render()})}})};
+    return '<div class="dp-row" style="margin:0 0 12px"><a class="dp-btn" href="#/admin/parceiros/novo">Novo parceiro</a><a class="dp-btn ghost" href="#/admin/importar">Importar planilha</a></div><div class="dp-tblwrap"><table class="dp-tbl"><tr><th>Parceiro</th><th>Cidade</th><th>Categoria</th><th>Desconto</th><th>Status</th><th></th></tr>'+
+      ps.map(function(p){return '<tr><td><b>'+esc(p.name)+'</b><div class="dp-meta">'+esc(p.area||'')+'</div></td><td>'+esc(p.city)+'/'+esc(p.uf)+'</td><td>'+esc(p.category)+'</td><td>'+esc(p.discountText||'—')+'</td><td>'+(p.active?'<span class="dp-st confirmado">ativo</span>':'<span class="dp-st cancelado">inativo</span>')+'</td>'+
+        '<td style="white-space:nowrap"><a class="dp-btn sm blue" href="#/admin/parceiros/'+p.id+'">Editar</a> <button class="dp-btn sm ghost" data-tg="'+p.id+'">'+(p.active?'Desativar':'Ativar')+'</button></td></tr>'}).join('')+'</table></div>';
+  });
+};
+var FIELDS=[['name','Nome do Parceiro'],['city','Cidade'],['uf','Estado'],['address','Endereço'],['district','Bairro'],['area','Área'],['phone','Telefone'],['category','Categoria'],['discountText','Porcentagem de Desconto'],['highlight','Destaque'],['instagram','Instagram']];
+function partnerEdit(p){
+  adminBind.parceiros=function(){
+    document.getElementById('pe').onsubmit=function(e){e.preventDefault();var f=this;FIELDS.forEach(function(k){p[k[0]]=f[k[0]].value.trim()});p.notes=f.notes.value.trim();p.whatsappConfirmed=f.wa.checked;
+      p.services=f.svc.value.split('\n').map(function(l){var m=l.match(/^(.+?)\s*[:;=-]\s*(\d+(?:[.,]\d+)?)\s*%?$/);return m?{name:m[1].trim(),pct:Number(m[2].replace(',','.'))}:null}).filter(Boolean);
+      if(!p.name)return toast('Informe o nome');api('partners.save',p).then(function(){toast('Parceiro salvo');go('/admin/parceiros')})};
+  };
+  return '<a class="dp-back" style="margin:0 0 8px" href="#/admin/parceiros">← Parceiros</a><form id="pe" class="dp-card"><div class="dp-grid2" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">'+
+    FIELDS.map(function(k){return '<div><label>'+k[1]+'</label><input name="'+k[0]+'" value="'+esc(p[k[0]]||'')+'"></div>'}).join('')+'</div>'+
+    '<label>Condições por serviço (uma por linha, “Serviço: 20%”)</label><textarea name="svc" rows="4">'+esc((p.services||[]).map(function(s){return s.name+': '+s.pct+'%'}).join('\n'))+'</textarea>'+
+    '<label>Condições adicionais</label><textarea name="notes" rows="2">'+esc(p.notes||'')+'</textarea>'+
+    '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="wa" style="width:auto;min-height:0" '+(p.whatsappConfirmed?'checked':'')+'> Telefone confirmado como WhatsApp</label>'+
+    '<button class="dp-btn" style="margin-top:14px">Salvar</button></form>';
+}
+
+/* Importação: arquivo → mapeamento → prévia com duplicidades → confirmação → resultado */
+var imp={};
+admin.importar=function(){
+  adminBind.importar=function(){
+    var fi=document.getElementById('ifile');if(fi)fi.onchange=function(){var file=this.files[0];if(!file)return;readSheet(file).then(function(rows){imp={rows:rows,headers:rows[0]||[]};go('/admin/importar?step=map&t='+Date.now())}).catch(function(e){toast(e.message)})};
+    var pb=document.getElementById('ipbtn');if(pb)pb.onclick=function(){var rows=parseCSV(document.getElementById('ipaste').value);if(rows.length<2)return toast('Cole o cabeçalho e ao menos uma linha');imp={rows:rows,headers:rows[0].map(function(h){return String(h).trim()})};go('/admin/importar?step=map&t='+Date.now())};
+    var m=document.getElementById('imap');if(m)m.onsubmit=function(e){e.preventDefault();imp.map={};FIELDS.forEach(function(k){imp.map[k[0]]=m[k[0]].value});buildPreview().then(function(){go('/admin/importar?step=preview&t='+Date.now())})};
+    var c=document.getElementById('iconf');if(c)c.onclick=function(){
+      [].forEach.call(view.querySelectorAll('[data-ia]'),function(s){imp.preview[s.dataset.ia].action=s.value});c.disabled=true;
+      api('partners.import',{rows:imp.preview}).then(function(r){imp.result=r;go('/admin/importar?step=done&t='+Date.now())})};
+  };
+  var step=(location.hash.match(/step=(\w+)/)||[])[1];
+  var head='<h2 class="dp-h">Importar parceiros</h2><p class="dp-meta" style="margin-bottom:12px">1 Arquivo · 2 Colunas · 3 Prévia · 4 Confirmação · 5 Resultado</p>';
+  if(step==='map'&&imp.headers)return head+'<form id="imap" class="dp-card"><p><b>'+(imp.rows.length-1)+'</b> linha(s) lida(s). Associe as colunas:</p><div class="dp-grid2" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">'+
+    FIELDS.map(function(k){var guess=imp.headers.findIndex(function(h){return norm(h)===norm(k[1])});return '<div><label>'+k[1]+'</label><select name="'+k[0]+'"><option value="">(não importar)</option>'+imp.headers.map(function(h,i){return '<option value="'+i+'"'+(i===guess?' selected':'')+'>'+esc(h)+'</option>'}).join('')+'</select></div>'}).join('')+'</div><button class="dp-btn" style="margin-top:14px">Ver prévia</button></form>';
+  if(step==='preview'&&imp.preview)return head+'<div class="dp-tblwrap"><table class="dp-tbl"><tr><th>#</th><th>Parceiro</th><th>Cidade</th><th>Desconto</th><th>Avisos</th><th>Ação</th></tr>'+
+    imp.preview.map(function(r,i){return '<tr><td>'+(i+2)+'</td><td>'+esc(r.data.name)+'</td><td>'+esc(r.data.city)+'</td><td>'+esc(r.data.discountText)+'</td><td>'+r.issues.map(function(x){return '<div class="dp-meta" style="color:'+(x.err?'var(--danger)':'var(--warn)')+'">'+esc(x.msg)+'</div>'}).join('')+'</td>'+
+      '<td><select data-ia="'+i+'" style="min-width:150px">'+(r.action==='reject'?'<option value="reject">Rejeitar</option>':(r.matchId?'<option value="update"'+(r.action==='update'?' selected':'')+'>Atualizar existente</option>':'')+'<option value="create"'+(r.action==='create'?' selected':'')+'>Criar</option><option value="ignore"'+(r.action==='ignore'?' selected':'')+'>Ignorar</option>')+'</select></td></tr>'}).join('')+
+    '</table></div><button class="dp-btn" id="iconf" style="margin-top:14px">Confirmar importação</button>';
+  if(step==='done'&&imp.result){var r=imp.result;return head+'<div class="dp-grid2" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div class="dp-stat lime"><b>'+r.created+'</b><span>importados</span></div><div class="dp-stat"><b>'+r.updated+'</b><span>atualizados</span></div><div class="dp-stat navy"><b>'+r.ignored+'</b><span>ignorados</span></div><div class="dp-stat navy"><b>'+r.rejected+'</b><span>rejeitados</span></div></div><a class="dp-btn" style="margin-top:14px" href="#/admin/parceiros">Revisar e corrigir parceiros</a>'}
+  return head+'<div class="dp-card"><label for="ifile">Arquivo Excel (.xlsx) ou CSV</label><input type="file" id="ifile" accept=".csv,.tsv,.txt,.xlsx,.xls"><label for="ipaste">Ou cole aqui as linhas copiadas da planilha (com o cabeçalho)</label><textarea id="ipaste" rows="6" placeholder="Nome do Parceiro	Cidade	Estado	..."></textarea><button class="dp-btn sm navy" id="ipbtn" type="button" style="margin-top:8px">Usar dados colados</button><div class="dp-note">Colunas esperadas: '+FIELDS.map(function(k){return k[1]}).join(', ')+'.</div></div>';
+};
+function readSheet(file){
+  var isCsv=/\.csv$/i.test(file.name);
+  return new Promise(function(res,rej){
+    var fr=new FileReader();fr.onerror=function(){rej(new Error('Não foi possível ler o arquivo'))};
+    if(isCsv){fr.onload=function(){res(parseCSV(fr.result))};fr.readAsText(file,'UTF-8')}
+    else loadXLSX().then(function(X){fr.onload=function(){var wb=X.read(fr.result,{type:'array'});res(X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''}))};fr.readAsArrayBuffer(file)}).catch(rej);
+  });
+}
+function loadXLSX(){if(window.XLSX)return Promise.resolve(window.XLSX);return new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=function(){res(window.XLSX)};s.onerror=function(){rej(new Error('Falha ao carregar leitor de Excel'))};document.head.appendChild(s)})}
+function parseCSV(t){
+  t=t.replace(/^\uFEFF/,'');var h0=t.split('\n')[0],cnt=function(c){return h0.split(c).length};var sep=cnt('\t')>1?'\t':(cnt(';')>cnt(',')?';':',');
+  var rows=[],row=[],cur='',q=false;
+  for(var i=0;i<t.length;i++){var ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}
+    else if(ch==='"')q=true;else if(ch===sep){row.push(cur);cur=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(cur);rows.push(row);row=[];cur=''}else cur+=ch}
+  if(cur||row.length){row.push(cur);rows.push(row)}
+  return rows.filter(function(r){return r.some(function(c){return String(c).trim()})});
+}
+function buildPreview(){
+  return api('partners.all').then(function(existing){
+    var seen={};
+    imp.preview=imp.rows.slice(1).map(function(r){
+      var d={};FIELDS.forEach(function(k){var i=imp.map[k[0]];d[k[0]]=i===''||i==null?'':String(r[i]==null?'':r[i]).trim()});   // telefone tratado como texto
+      var issues=[],action='create',matchId=null;
+      if(!d.name){issues.push({err:1,msg:'Sem nome do parceiro'});action='reject'}
+      if(d.instagram&&!/^(@?[\w.]{1,30}|https?:\/\/(www\.)?instagram\.com\/[\w.]+\/?)$/i.test(d.instagram))issues.push({msg:'Instagram em formato inesperado'});
+      if(d.uf&&!/^[A-Za-z]{2}$/.test(d.uf))issues.push({msg:'UF com formato inesperado'});
+      var key=norm(d.name)+'|'+norm(d.city)+'|'+norm(d.address);
+      var m=existing.find(function(p){return norm(p.name)+'|'+norm(p.city)+'|'+norm(p.address)===key});
+      if(m&&action!=='reject'){matchId=m.id;action='update';var ch=FIELDS.filter(function(k){return d[k[0]]&&d[k[0]]!==(m[k[0]]||'')}).map(function(k){return k[1]});issues.push({msg:'Já cadastrado. '+(ch.length?'Será atualizado: '+ch.join(', '):'Sem mudanças')});if(!ch.length)action='ignore'}
+      if(seen[key]&&action!=='reject')issues.push({msg:'Duplicado dentro do arquivo (linha '+seen[key]+')'});
+      seen[key]=seen[key]||imp.rows.indexOf(r)+1;
+      return{data:d,issues:issues,action:action,matchId:matchId};
+    });
+  });
+}
+
+admin.utilizacoes=function(args,q){
+  if(args[0]==='nova'){registerForm('equipe');return null}
+  return Promise.all([api('usage.list'),api('partners.all'),api('clients.list')]).then(function(r){
+    var us=filt(r[0],q).sort(function(a,b){return b.date.localeCompare(a.date)}),cl={},ben={};r[2].forEach(function(c){cl[c.id]=c.name;c.beneficiaries.forEach(function(b){ben[b.id]=b.name})});
+    adminBind.utilizacoes=function(){bindPeriod('utilizacoes');bindStatus(r[0]);document.getElementById('csv').onclick=function(){exportCSV(us,cl,ben)}};
+    var extra='<div><label>Status</label><select name="status"><option value="">Todos</option>'+['pendente','confirmado','cancelado'].map(function(s){return '<option'+(q.status===s?' selected':'')+'>'+s+'</option>'}).join('')+'</select></div>'+
+      '<div><label>Parceiro</label><select name="partner"><option value="">Todos</option>'+r[1].map(function(p){return '<option value="'+p.id+'"'+(q.partner===p.id?' selected':'')+'>'+esc(p.name)+'</option>'}).join('')+'</select></div>'+
+      '<div><label>Cliente</label><select name="client"><option value="">Todos</option>'+r[2].map(function(c){return '<option value="'+c.id+'"'+(q.client===c.id?' selected':'')+'>'+esc(c.name)+'</option>'}).join('')+'</select></div>'+
+      '<div><label>Cidade</label><select name="city"><option value="">Todas</option>'+uniq(r[1].map(function(p){return p.city})).map(function(c){return '<option'+(q.city===c?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select></div>'+
+      '<div><label>Categoria</label><select name="category"><option value="">Todas</option>'+uniq(r[1].map(function(p){return p.category})).map(function(c){return '<option'+(q.category===c?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select></div>';
+    return '<div class="dp-row" style="margin:0 0 12px"><a class="dp-btn" href="#/admin/utilizacoes/nova">Lançar utilização</a><button class="dp-btn ghost" id="csv">Exportar CSV ('+us.length+')</button></div>'+periodForm(q,'utilizacoes',extra)+usageTable(us,cl,ben);
+  });
+};
+function usageTable(us,cl,ben){
+  return '<div class="dp-tblwrap" style="margin-top:14px"><table class="dp-tbl"><tr><th>Data</th><th>Cliente / Beneficiário</th><th>Parceiro</th><th>Item</th><th>Original</th><th>Pago</th><th>Economia</th><th>Origem</th><th>Status</th><th></th></tr>'+
+   (us.map(function(u){return '<tr><td>'+dateBR(u.date)+'</td><td>'+esc(cl[u.clientId]||'')+'<div class="dp-meta">'+esc(ben[u.beneficiaryId]||'')+'</div></td><td>'+esc(u.partnerSnapshot.name)+'<div class="dp-meta">'+esc(u.discountApplied)+'</div></td><td>'+esc(u.item)+'</td><td>'+money(u.orig)+'</td><td>'+money(u.paid)+'</td><td>'+money(u.economy)+'</td><td>'+esc(u.origin)+'</td><td>'+statusTag(u.status)+'</td>'+
+     '<td style="white-space:nowrap">'+(u.status!=='confirmado'&&u.status!=='cancelado'?'<button class="dp-btn sm" data-st="confirmado" data-id="'+u.id+'">Confirmar</button> ':'')+(u.status!=='cancelado'?'<button class="dp-btn sm ghost" data-st="cancelado" data-id="'+u.id+'">Cancelar</button>':'')+'</td></tr>'}).join('')||'<tr><td colspan="10" class="dp-empty">Nenhum registro.</td></tr>')+'</table></div>';
+}
+function bindStatus(){[].forEach.call(view.querySelectorAll('[data-st]'),function(b){b.onclick=function(){var reason='';if(b.dataset.st==='cancelado'){reason=prompt('Justificativa do cancelamento:');if(!reason)return}
+  api('usage.setStatus',{id:b.dataset.id,status:b.dataset.st,reason:reason}).then(function(){toast('Registro '+b.dataset.st);render()}).catch(function(e){toast(e.message)})}})}
+function exportCSV(us,cl,ben){
+  var cols=['id','data_utilizacao','cliente','beneficiario','parceiro','cidade','categoria','local','servico_produto','desconto_aplicado','valor_original','valor_pago','economia','status','origem','lancado_por','lancado_em','observacoes'];
+  function c(v){v=v==null?'':String(v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+  function n(v){return v==null?'':(v/100).toFixed(2).replace('.',',')}
+  var lines=[cols.join(';')].concat(us.map(function(u){return[u.id,dateBR(u.date),cl[u.clientId],ben[u.beneficiaryId],u.partnerSnapshot.name,u.partnerSnapshot.city,u.partnerSnapshot.category,u.location,u.item,u.discountApplied,n(u.orig),n(u.paid),n(u.economy),u.status,u.origin,u.createdBy,u.createdAt,u.notes].map(c).join(';')}));
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'}));a.download='utilizacoes-digna.csv';a.click();
+}
+admin.pendencias=function(){
+  return Promise.all([api('usage.list'),api('clients.list')]).then(function(r){var cl={},ben={};r[1].forEach(function(c){cl[c.id]=c.name;c.beneficiaries.forEach(function(b){ben[b.id]=b.name})});
+    adminBind.pendencias=bindStatus;
+    return '<h2 class="dp-h">Pendências de validação</h2>'+usageTable(r[0].filter(function(u){return u.status==='pendente'}),cl,ben)});
+};
+admin.clientes=function(_,q){
+  return Promise.all([api('clients.list'),api('usage.list')]).then(function(r){
+    var term=norm(q.q||''),cs=r[0].filter(function(c){return !term||norm(c.name+' '+c.contract+' '+c.cpf).indexOf(term)>=0});
+    adminBind.clientes=function(){document.getElementById('cf').onsubmit=function(e){e.preventDefault();go('/admin/clientes?q='+encodeURIComponent(this.q.value))}};
+    return '<form id="cf" class="dp-search" style="margin:0 0 14px"><input name="q" placeholder="Nome, contrato ou CPF" value="'+esc(q.q||'')+'"><button class="dp-btn navy">Buscar</button></form><div class="dp-list cols">'+
+      cs.map(function(c){var t=totals(r[1].filter(function(u){return u.clientId===c.id}));return '<div class="dp-card"><b>'+esc(c.name)+'</b><div class="dp-meta">Contrato '+esc(c.contract)+' · '+c.beneficiaries.length+' beneficiário(s)</div><div class="dp-row"><span class="dp-disc">'+money(t.economy)+' economizados</span><a class="dp-btn sm blue" href="#/admin/utilizacoes?client='+c.id+'">Ver histórico</a></div></div>'}).join('')+'</div>'+
+      '<div class="dp-note dp-warn">Base de clientes fictícia. A fonte oficial de clientes, contratos e dependentes ainda precisa ser definida.</div>';
+  });
+};
+
+/* ================== INÍCIO ================== */
+if(DEMO)seed();
+window.addEventListener('hashchange',render);
+render();
+})();
+</script>
