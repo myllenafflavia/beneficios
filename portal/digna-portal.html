@@ -192,8 +192,8 @@ function mkUsage(o){
    Todas as telas chamam api(...). Em modo DEMO responde com localStorage.
    Em produção, cada chamada vira um fetch ao backend, que valida sessão e permissões no servidor. */
 function api(action,payload){
-  if(AUTH_URL&&/^auth\.(requestCode|verifyCode)$/.test(action)){
-    return fetch(AUTH_URL+'/api/'+action,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Erro '+r.status);if(action==='auth.verifyCode')store('session',j.session);return j.session||j})});
+  if(AUTH_URL&&action==='auth.login'){
+    return fetch(AUTH_URL+'/api/'+action,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Erro '+r.status);store('session',j.session);return j.session||j})});
   }
   if(!DEMO){
     return fetch(API_BASE_URL+'/api/'+action,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload||{})})
@@ -217,8 +217,7 @@ function demoApi(a,p){
       if(row.action==='update'&&row.matchId){var k=parts.findIndex(function(x){return x.id===row.matchId});Object.keys(row.data).forEach(function(f){if(row.data[f]!=='')parts[k][f]=row.data[f]});r.updated++;return}
       parts.push(Object.assign({id:uid('p'),active:true,services:[],whatsappConfirmed:false,notes:''},row.data));r.created++;
     });store('partners',parts);return r;
-  case 'auth.requestCode':var c0=clients.find(function(x){return x.email===normEmail(p.email)});if(!c0)throw new Error('E-mail não encontrado como cliente Digna');return{challenge:'demo:'+c0.id,sentTo:maskEmail(c0.email)};
-  case 'auth.verifyCode':if(p.code!=='000000')throw new Error('Código inválido');var c=clients.find(function(x){return 'demo:'+x.id===p.challenge});store('session',{role:'cliente',clientId:c.id,name:c.name});return session();
+  case 'auth.login':var c=clients.find(function(x){return x.email===normEmail(p.email)});if(!c)throw new Error('E-mail não encontrado como cliente Digna');store('session',{role:'cliente',clientId:c.id,name:c.name});return session();
   case 'auth.staff':var u=(store('users')||[]).find(function(x){return x.email===p.email&&x.pass===p.pass});if(!u)throw new Error('Credenciais inválidas');store('session',{role:u.role,name:u.name,email:u.email});return session();
   case 'auth.logout':store('session',null);return true;
   case 'me':var s=need(['cliente']);var cl=clients.find(function(x){return x.id===s.clientId});
@@ -382,14 +381,12 @@ route('conta',function(args,q){
   var s=session();
   if(!s||s.role!=='cliente'){
     view.innerHTML='<section class="dp-hero"><div class="dp-solid" style="font-size:32px">Minha conta</div><p>Acesse para ver seu histórico e registrar utilizações.</p></section><div class="dp-sec"><form id="lf" class="dp-card">'+
-      '<div id="lstep1"><label for="lmail">Seu e-mail cadastrado</label><input id="lmail" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" required></div>'+
-      '<div id="lstep2" style="display:none"><p class="dp-meta" id="lsent"></p><label for="lcode">Código de 6 dígitos</label><input id="lcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>'+
-      (DEMO?'<div class="dp-note">Demonstração: use ana.demo@exemplo.com e o código 000000. Em produção o e-mail é conferido no RD Station (contato com a tag de cliente Digna) e o código chega por e-mail.</div>':'')+
-      '<button class="dp-btn full" id="lbtn" style="margin-top:14px">Receber código</button></form><p class="dp-meta" style="margin-top:16px;text-align:center"><a href="#/admin" style="color:var(--primary);font-weight:700">Acesso da equipe Parcerias</a></p></div>';
-    var ch=null,btn=document.getElementById('lbtn');
+      '<label for="lmail">Seu e-mail cadastrado</label><input id="lmail" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" required>'+
+      (DEMO&&!AUTH_URL?'<div class="dp-note">Demonstração: use ana.demo@exemplo.com.</div>':'')+
+      '<button class="dp-btn full" id="lbtn" style="margin-top:14px">Entrar</button></form><p class="dp-meta" style="margin-top:16px;text-align:center"><a href="#/admin" style="color:var(--primary);font-weight:700">Acesso da equipe Parcerias</a></p></div>';
+    var btn=document.getElementById('lbtn');
     document.getElementById('lf').onsubmit=function(e){e.preventDefault();btn.disabled=true;
-      if(!ch)api('auth.requestCode',{email:document.getElementById('lmail').value}).then(function(r){ch=r.challenge;document.getElementById('lstep1').style.display='none';document.getElementById('lstep2').style.display='';document.getElementById('lsent').textContent='Enviamos um código para '+r.sentTo+'.';btn.textContent='Entrar';btn.disabled=false;document.getElementById('lcode').focus()}).catch(function(err){btn.disabled=false;toast(err.message)});
-      else api('auth.verifyCode',{challenge:ch,code:document.getElementById('lcode').value.trim()}).then(function(){toast('Bem-vinda(o)!');render()}).catch(function(err){btn.disabled=false;toast(err.message)});
+      api('auth.login',{email:document.getElementById('lmail').value}).then(function(){toast('Bem-vinda(o)!');render()}).catch(function(err){btn.disabled=false;toast(err.message)});
     };
     return;
   }
@@ -453,7 +450,7 @@ route('admin',function(args,q){
   if(!s||(s.role!=='parcerias'&&s.role!=='admin')){
     view.innerHTML='<div class="dp-sec" style="max-width:420px;margin:0 auto"><h1 class="dp-h" style="font-size:28px;margin-top:20px">Área de Parcerias</h1><form id="af" class="dp-card">'+
       '<label for="ae">E-mail</label><input id="ae" type="email" autocomplete="username" required><label for="ap">Senha</label><input id="ap" type="password" autocomplete="current-password" required>'+
-      (DEMO?'<div class="dp-note">Demonstração: parcerias@demo / demo</div>':'')+'<button class="dp-btn full" id="lbtn" style="margin-top:14px">Receber código</button></form><a class="dp-back" href="#/">← Voltar ao portal</a></div>';
+      (DEMO?'<div class="dp-note">Demonstração: parcerias@demo / demo</div>':'')+'<button class="dp-btn full" style="margin-top:14px">Entrar</button></form><a class="dp-back" href="#/">← Voltar ao portal</a></div>';
     document.getElementById('af').onsubmit=function(e){e.preventDefault();api('auth.staff',{email:document.getElementById('ae').value,pass:document.getElementById('ap').value}).then(render).catch(function(err){toast(err.message)})};
     return;
   }
