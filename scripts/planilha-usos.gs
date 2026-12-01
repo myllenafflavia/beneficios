@@ -12,7 +12,7 @@
  */
 var CHAVE = 'TROQUE-POR-UMA-SENHA';
 var COLUNAS = [
-  ['registradoEm', 'Registrado em'], ['data', 'Data do uso'], ['parceiro', 'Parceiro'], ['cidade', 'Cidade/UF'],
+  ['registradoEm', 'Registrado em'], ['data', 'Data do uso'], ['tipo', 'Tipo'], ['codigo', 'Código'], ['parceiro', 'Parceiro'], ['cidade', 'Cidade/UF'],
   ['bairro', 'Bairro'], ['endereco', 'Endereço'], ['categoria', 'Categoria'], ['area', 'Área'],
   ['desconto', 'Desconto do parceiro'], ['item', 'Serviço ou produto'], ['valorOriginal', 'Valor sem desconto (R$)'],
   ['valorPago', 'Valor pago (R$)'], ['economia', 'Economia (R$)'], ['name', 'Nome'], ['cpf', 'CPF'],

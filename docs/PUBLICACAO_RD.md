@@ -5,7 +5,10 @@ Tudo roda na Landing Page do RD Station. Não há login, servidor nem banco de d
 ## O que o portal faz
 - **Parceiros:** busca por nome ou categoria, filtros por estado, cidade, bairro, área e categoria, página do parceiro com mapa, telefone e Instagram.
 - **Descontômetro:** simula a economia. Não gera registro.
-- **Registrar uso:** o cliente informa onde usou, o serviço ou produto, a data, os valores (opcionais), nome, CPF, e-mail e WhatsApp. O registro vai para:
+- **Usar benefício (fluxo principal):** o cliente escolhe o parceiro, informa nome, CPF, e-mail e WhatsApp (lembrados no celular para as próximas vezes) e gera um código Digna (ex.: DG-4K7P) para mostrar ao atendente. O código vale até o fim do dia e mostra um relógio ao vivo. O uso é registrado no momento em que o código é gerado (tipo "Código gerado").
+- **Já usei e não gerei o código:** formulário de registro posterior, com serviço e valores (tipo "Informado depois").
+
+Os registros vão para:
   1. **RD Station**, como conversão `uso-beneficio-digna` no contato (com celular e consentimento de comunicação).
   2. **Planilha de usos** no Google Sheets, uma linha por uso (histórico completo).
 
@@ -23,7 +26,7 @@ Tudo roda na Landing Page do RD Station. Não há login, servidor nem banco de d
 Sem essas variáveis o portal fica em modo demonstração e guarda os registros só no navegador.
 
 ### Campos personalizados no RD
-Crie em Configurações > Campos personalizados, com estes identificadores: `cf_cpf`, `cf_uso_parceiro`, `cf_uso_cidade`, `cf_uso_servico`, `cf_uso_data`, `cf_uso_desconto`, `cf_uso_valor_pago`, `cf_uso_economia`. Sem eles, a conversão chega só com nome, e-mail e WhatsApp. O contato guarda os dados do último uso; o histórico completo fica na planilha.
+Crie em Configurações > Campos personalizados, com estes identificadores: `cf_cpf`, `cf_uso_parceiro`, `cf_uso_cidade`, `cf_uso_servico`, `cf_uso_data`, `cf_uso_desconto`, `cf_uso_valor_pago`, `cf_uso_economia`, `cf_uso_codigo`, `cf_uso_tipo`. Sem eles, a conversão chega só com nome, e-mail e WhatsApp. O contato guarda os dados do último uso; o histórico completo fica na planilha.
 
 ## Atualizar a base de parceiros pela planilha
 1. Salvar a planilha atualizada (mesmas colunas, primeira aba).
