@@ -36,3 +36,9 @@ Crie em Configurações > Campos personalizados, com estes identificadores: `cf_
 
 ## Limitação conhecida
 Sem servidor, a validação acontece só na página. Alguém com conhecimento técnico conseguiria enviar registros falsos direto para o RD ou para a planilha. Se isso acontecer, dá para voltar a usar um servidor.
+
+## Logos dos parceiros
+Adicione na planilha uma 12ª coluna chamada **Logo** com o endereço (URL) da imagem de cada parceiro. Parceiros com várias unidades herdam a logo da primeira linha que a tiver. Sem logo, o portal mostra as iniciais na cor do segmento. Para hospedar as imagens, pode-se usar a área de arquivos do próprio RD Station. Depois rode `scripts/atualizar_parceiros.py`, mude o `BASE_VERSION` e republique.
+
+## Segmentos
+A coluna Área é normalizada para Saúde, Comércio, Serviços e Pet (inclui o ajuste de "SAÙDE" com acento errado e "SERVIÇOS JURÍDICOS" em Serviços).
