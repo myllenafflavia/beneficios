@@ -17,7 +17,12 @@ const txt = (v, n) => String(v == null ? '' : v).trim().slice(0, n || 200);
 const reais = (c) => (c == null || c === '' || isNaN(c) ? '' : (Number(c) / 100).toFixed(2).replace('.', ','));
 
 function camposRD(u) {
-  const base = { conversion_identifier: process.env.RD_CONVERSAO_USO || 'uso-beneficio-digna', email: u.email, name: u.name };
+  const base = {
+    conversion_identifier: process.env.RD_CONVERSAO_USO || 'uso-beneficio-digna', email: u.email, name: u.name,
+    mobile_phone: '+55' + u.whatsapp,
+    // Base legal LGPD no RD: comunicação de marketing só com consentimento marcado pela pessoa.
+    legal_bases: [{ category: 'communications', type: 'consent', status: u.aceiteComunicacao ? 'granted' : 'declined' }],
+  };
   const campos = Object.assign({}, base, {
     cf_cpf: u.cpf, cf_uso_parceiro: u.parceiro, cf_uso_cidade: u.cidade, cf_uso_servico: u.item,
     cf_uso_data: u.data, cf_uso_desconto: u.desconto, cf_uso_valor_pago: u.valorPago, cf_uso_economia: u.economia,
@@ -30,7 +35,7 @@ module.exports = async (req, res) => {
   const b = req.body || {};
   const p = b.partner || {};
   const u = {
-    email: normEmail(b.email), name: txt(b.name, 100), cpf: String(b.cpf || '').replace(/\D/g, ''),
+    email: normEmail(b.email), name: txt(b.name, 100), whatsapp: String(b.whatsapp || '').replace(/\D/g, ''), aceiteComunicacao: b.aceiteComunicacao === true, cpf: String(b.cpf || '').replace(/\D/g, ''),
     parceiro: txt(p.name), cidade: [txt(p.city, 80), txt(p.uf, 2)].filter(Boolean).join('/'), bairro: txt(p.district, 80),
     endereco: txt(p.address), categoria: txt(p.category, 80), area: txt(p.area, 40), desconto: txt(p.discountText, 60),
     item: txt(b.item, 120), data: txt(b.date, 10), valorOriginal: reais(b.orig), valorPago: reais(b.paid), economia: reais(b.economy),
@@ -39,6 +44,7 @@ module.exports = async (req, res) => {
   if (!u.parceiro || !u.item || !/^\d{4}-\d{2}-\d{2}$/.test(u.data) || !u.name) return res.status(400).json({ error: 'Preencha parceiro, serviço, data e nome' });
   if (!cpfValido(u.cpf)) return res.status(400).json({ error: 'CPF inválido' });
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(u.email)) return res.status(400).json({ error: 'E-mail inválido' });
+  if (!/^[1-9]{2}9?\d{8}$/.test(u.whatsapp)) return res.status(400).json({ error: 'WhatsApp inválido' });
 
   const resultado = { rd: false, planilha: false };
   try {

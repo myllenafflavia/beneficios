@@ -398,7 +398,9 @@ route('usei',function(_,q){
       '<label for="unome">Seu nome</label><input id="unome" autocomplete="name" maxlength="100" required>'+
       '<label for="ucpf">CPF de quem usou</label><input id="ucpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14" required>'+
       '<label for="umail">Seu e-mail</label><input id="umail" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" required>'+
+      '<label for="uzap">Seu WhatsApp</label><input id="uzap" type="tel" inputmode="tel" autocomplete="tel" placeholder="(83) 99999-9999" maxlength="15" required>'+
       '<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13px;color:var(--muted)"><input type="checkbox" id="uok" style="width:auto;min-height:0;margin-top:3px" required> Autorizo a Digna a usar estes dados para registrar o uso do benefício e melhorar a rede de parceiros.</label>'+
+      '<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13px;color:var(--muted);margin-top:8px"><input type="checkbox" id="ucom" style="width:auto;min-height:0;margin-top:3px"> Quero receber novidades e benefícios da Digna por e-mail e WhatsApp.</label>'+
       '<button class="dp-btn full" id="ubtn" style="margin-top:16px">Registrar uso</button></form>'+
       '<p class="dp-meta" style="margin-top:16px;text-align:center"><a href="#/admin" style="color:var(--primary);font-weight:700">Acesso da equipe Parcerias</a></p></div>';
     function info(p){var el=document.getElementById('upinfo'),dl=document.getElementById('uitems');
@@ -406,6 +408,7 @@ route('usei',function(_,q){
       dl.innerHTML=p&&p.services?p.services.map(function(s){return '<option value="'+esc(s.name)+'">'}).join(''):''}
     bindPicker('up',ps,info);info(ps.find(function(x){return x.id===q.p}));
     var cpf=document.getElementById('ucpf');cpf.oninput=function(){this.value=maskCpf(this.value)};
+    document.getElementById('uzap').oninput=function(){var v=this.value.replace(/\D/g,'').slice(0,11);this.value=v.length>10?v.replace(/(\d{2})(\d{5})(\d{0,4})/,'($1) $2-$3'):v.replace(/(\d{2})(\d{4})(\d{0,4})/,'($1) $2-$3').replace(/[-\s(]+$/,'')};
     function calc(){var o=toCents(document.getElementById('uorig').value),v=toCents(document.getElementById('upago').value),el=document.getElementById('ucalc');
       if(isNaN(o)||isNaN(v)||(o!=null&&o<0)||(v!=null&&v<0)){el.innerHTML='<div class="dp-note dp-err">Valor inválido.</div>';return false}
       if(o!=null&&v!=null&&v>o){el.innerHTML='<div class="dp-note dp-err">O valor pago está maior que o valor sem desconto.</div>';return false}
@@ -419,11 +422,12 @@ route('usei',function(_,q){
       if(!g('unome'))return toast('Informe seu nome');
       if(!cpfValido(g('ucpf')))return toast('CPF inválido');
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g('umail')))return toast('E-mail inválido');
+      var zap=g('uzap').replace(/\D/g,'');if(!/^[1-9]{2}9?\d{8}$/.test(zap))return toast('WhatsApp inválido. Use DDD + número');
       if(!document.getElementById('uok').checked)return toast('Marque a autorização para enviar');
       if(!calc())return;
       var o=toCents(g('uorig')),v=toCents(g('upago'));
       var uso={idem:idem,partner:{name:p.name,city:p.city,uf:p.uf,district:p.district,address:p.address,category:p.category,area:p.area,discountText:p.discountText},
-        item:g('uitem'),date:g('udata'),orig:o,paid:v,economy:(o!=null&&v!=null)?o-v:null,name:g('unome'),cpf:g('ucpf').replace(/\D/g,''),email:normEmail(g('umail'))};
+        item:g('uitem'),date:g('udata'),orig:o,paid:v,economy:(o!=null&&v!=null)?o-v:null,name:g('unome'),cpf:g('ucpf').replace(/\D/g,''),email:normEmail(g('umail')),whatsapp:zap,aceiteComunicacao:document.getElementById('ucom').checked};
       var btn=document.getElementById('ubtn');btn.disabled=true;btn.textContent='Enviando…';
       api('usage.public',uso).then(function(){
         view.innerHTML='<section class="dp-hero"><div class="dp-solid" style="font-size:32px">Uso registrado!</div><p>Obrigado por contar pra gente. Isso ajuda a Digna a fortalecer a rede de parceiros.</p></section><div class="dp-sec"><a class="dp-btn full" href="#/parceiros">Ver outros parceiros</a></div>';

@@ -16,7 +16,7 @@ var COLUNAS = [
   ['bairro', 'Bairro'], ['endereco', 'Endereço'], ['categoria', 'Categoria'], ['area', 'Área'],
   ['desconto', 'Desconto do parceiro'], ['item', 'Serviço ou produto'], ['valorOriginal', 'Valor sem desconto (R$)'],
   ['valorPago', 'Valor pago (R$)'], ['economia', 'Economia (R$)'], ['name', 'Nome'], ['cpf', 'CPF'],
-  ['email', 'E-mail'], ['id', 'ID do registro'],
+  ['email', 'E-mail'], ['whatsapp', 'WhatsApp'], ['aceiteComunicacao', 'Aceita comunicações'], ['id', 'ID do registro'],
 ];
 
 function doPost(e) {
@@ -29,7 +29,7 @@ function doPost(e) {
     // Evita linha duplicada se o mesmo registro chegar duas vezes.
     var ids = aba.getLastRow() > 1 ? aba.getRange(2, COLUNAS.length, aba.getLastRow() - 1, 1).getValues().map(function (r) { return r[0]; }) : [];
     if (d.id && ids.indexOf(d.id) >= 0) return ContentService.createTextOutput('ok');
-    aba.appendRow(COLUNAS.map(function (c) { return c[0] === 'cpf' ? "'" + d.cpf : (d[c[0]] == null ? '' : d[c[0]]); }));
+    aba.appendRow(COLUNAS.map(function (c) { return (c[0] === 'cpf' || c[0] === 'whatsapp') ? "'" + d[c[0]] : (d[c[0]] == null ? '' : d[c[0]]); }));
   } finally { lock.releaseLock(); }
   return ContentService.createTextOutput('ok');
 }
