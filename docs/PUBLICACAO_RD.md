@@ -1,33 +1,35 @@
-# Portal de Benefícios Digna: publicação no RD Station
+# Portal de Benefícios Digna: como publicar e configurar
 
-## O que está pronto (prova de conceito)
-Arquivo único: `portal/digna-portal.html`. Funciona sozinho em modo demonstração (dados salvos no navegador).
+Tudo roda na Landing Page do RD Station. Não há login, servidor nem banco de dados.
 
-- Início, Parceiros (busca sem acento, filtros encadeados por Estado, Cidade, Bairro, Área e Categoria), página do parceiro (mapa, ligar, Instagram, WhatsApp só se confirmado)
-- Descontômetro: calcula só com percentual definido; "Até X%" e "X% a Y%" pedem o percentual confirmado; desconto por serviço pede o serviço; sem percentual orienta a consultar o parceiro. Simulação nunca gera registro.
-- Minha conta (CPF demo 000.000.001-91): economia confirmada, histórico com filtro de período, registrar utilização (entra como pendente)
-- Área de Parcerias (`#/admin`, demo `parcerias@demo` / `demo`): indicadores, parceiros (editar, ativar/desativar, condições por serviço), importação (arquivo .xlsx/.csv ou colar direto da planilha, mapeamento de colunas, prévia com duplicidades, criar/atualizar/ignorar), utilizações (lançar, confirmar, cancelar com justificativa, exportar CSV), pendências, clientes
+## O que o portal faz
+- **Parceiros:** busca por nome ou categoria, filtros por estado, cidade, bairro, área e categoria, página do parceiro com mapa, telefone e Instagram.
+- **Descontômetro:** simula a economia. Não gera registro.
+- **Registrar uso:** o cliente informa onde usou, o serviço ou produto, a data, os valores (opcionais), nome, CPF, e-mail e WhatsApp. O registro vai para:
+  1. **RD Station**, como conversão `uso-beneficio-digna` no contato (com celular e consentimento de comunicação).
+  2. **Planilha de usos** no Google Sheets, uma linha por uso (histórico completo).
 
-## Como publicar
-1. No RD Station: Landing Pages > criar página em branco.
-2. Adicionar um bloco **HTML personalizado** ocupando a largura toda.
-3. Colar todo o conteúdo de `portal/digna-portal.html` e publicar.
-4. Testar no celular: navegação, descontômetro, `#/admin`.
+## Publicar
+1. No RD: Landing Pages > página em branco > bloco **HTML personalizado** na largura toda.
+2. Colar todo o conteúdo de `portal/digna-portal.html` e publicar.
 
-Para atualizar: substituir o conteúdo do bloco e publicar novamente.
+## Configurar o envio dos registros (topo do script do portal)
+| Variável | Onde pegar |
+|---|---|
+| `RD_TOKEN_PUBLICO` | RD Station Marketing > Configurações > Integrações > Tokens: **token público** |
+| `PLANILHA_USOS_URL` | Endereço do App da Web gerado ao instalar `scripts/planilha-usos.gs` |
+| `PLANILHA_CHAVE` | A mesma `CHAVE` escrita no script da planilha |
 
-## Para carregar a base real de parceiros
-Em `#/admin/importar`, colar as linhas copiadas da planilha (com o cabeçalho) e seguir as etapas. No modo demonstração os dados ficam apenas no navegador de quem importou.
+Sem essas variáveis o portal fica em modo demonstração e guarda os registros só no navegador.
 
-## O que depende de decisão ou credencial
-- **Backend** (obrigatório para produção): os dados precisam ficar em servidor para todos verem a mesma base e para proteger dados pessoais. Toda a comunicação já passa por uma única função `api(acao, dados)`; basta preencher `API_BASE_URL` e implementar as mesmas ações no servidor (sugestão: Supabase ou Firebase, com regras de permissão no servidor).
-- **Login do cliente**: hoje é só CPF (demo). Em produção, CPF + código enviado ao contato cadastrado.
-- **Fonte de clientes, contratos e dependentes**: ainda não definida.
-- **Significado da coluna "Destaque"**: a seção "Parceiros em destaque" está marcada como provisória.
-- **Regra de visualização entre titular e dependentes**.
+### Campos personalizados no RD
+Crie em Configurações > Campos personalizados, com estes identificadores: `cf_cpf`, `cf_uso_parceiro`, `cf_uso_cidade`, `cf_uso_servico`, `cf_uso_data`, `cf_uso_desconto`, `cf_uso_valor_pago`, `cf_uso_economia`. Sem eles, a conversão chega só com nome, e-mail e WhatsApp. O contato guarda os dados do último uso; o histórico completo fica na planilha.
 
 ## Atualizar a base de parceiros pela planilha
 1. Salvar a planilha atualizada (mesmas colunas, primeira aba).
 2. Rodar `python3 scripts/atualizar_parceiros.py caminho/Site_Parceiros.xlsx`.
-3. Mudar `BASE_VERSION` no portal (qualquer data nova) para os navegadores recarregarem a base.
-4. Colar o novo conteúdo de `portal/digna-portal.html` no bloco do RD e publicar.
+3. Mudar `BASE_VERSION` no portal para uma data nova.
+4. Colar o novo `portal/digna-portal.html` no bloco do RD e publicar.
+
+## Limitação conhecida
+Sem servidor, a validação acontece só na página. Alguém com conhecimento técnico conseguiria enviar registros falsos direto para o RD ou para a planilha. Se isso acontecer, dá para voltar a usar um servidor.

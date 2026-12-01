@@ -126,9 +126,12 @@
 (function(){
 'use strict';
 /* ================== CONFIGURAÇÃO ================== */
-var API_BASE_URL = '';           // ex.: 'https://api-beneficios.seudominio.com.br'. Vazio = modo demonstração local.
+var RD_TOKEN_PUBLICO = '';        // Token PÚBLICO do RD Station (Configurações > Integrações). Só cria conversões, pode ficar na página.
+var PLANILHA_USOS_URL = '';       // Endereço do App da Web da planilha de usos (scripts/planilha-usos.gs).
+var PLANILHA_CHAVE = '';          // A mesma CHAVE escrita no script da planilha.
+var API_BASE_URL = '';            // Reservado para um servidor no futuro. Vazio = sem servidor.
 var DEMO = !API_BASE_URL;
-var AUTH_URL = 'https://beneficios-alpha.vercel.app';               // ex.: 'https://SEU-PROJETO.vercel.app'. Quando preenchido, o login do cliente consulta o RD Station pelo servidor.
+var ENVIO_REAL = !!(RD_TOKEN_PUBLICO || PLANILHA_USOS_URL);
 var root = document.getElementById('digna-portal');
 var view = document.getElementById('dp-view');
 
@@ -194,13 +197,30 @@ function mkUsage(o){
 /* ================== CAMADA DE DADOS ==================
    Todas as telas chamam api(...). Em modo DEMO responde com localStorage.
    Em produção, cada chamada vira um fetch ao backend, que valida sessão e permissões no servidor. */
+/* Envia o registro de uso direto do navegador para o RD Station e para a planilha (sem servidor). */
+function reais(c){return c==null?'':(c/100).toFixed(2).replace('.',',')}
+function enviarUso(u){
+  var envios=[];
+  if(RD_TOKEN_PUBLICO){
+    var base={conversion_identifier:'uso-beneficio-digna',email:u.email,name:u.name,mobile_phone:'+55'+u.whatsapp,
+      legal_bases:[{category:'communications',type:'consent',status:u.aceiteComunicacao?'granted':'declined'}]};
+    var campos=Object.assign({},base,{cf_cpf:u.cpf,cf_uso_parceiro:u.partner.name,cf_uso_cidade:[u.partner.city,u.partner.uf].filter(Boolean).join('/'),
+      cf_uso_servico:u.item,cf_uso_data:u.date,cf_uso_desconto:u.partner.discountText||'',cf_uso_valor_pago:reais(u.paid),cf_uso_economia:reais(u.economy)});
+    var post=function(pl){return fetch('https://api.rd.services/platform/conversions?api_key='+encodeURIComponent(RD_TOKEN_PUBLICO),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event_type:'CONVERSION',event_family:'CDP',payload:pl})})};
+    // Se algum campo personalizado ainda não existir no RD, registra ao menos a conversão com nome, e-mail e WhatsApp.
+    envios.push(post(campos).then(function(r){return r.ok?true:post(base).then(function(r2){return r2.ok})}).catch(function(){return false}));
+  }
+  if(PLANILHA_USOS_URL){
+    var linha={chave:PLANILHA_CHAVE,id:u.idem,registradoEm:new Date().toISOString(),data:u.date,parceiro:u.partner.name,cidade:[u.partner.city,u.partner.uf].filter(Boolean).join('/'),
+      bairro:u.partner.district||'',endereco:u.partner.address||'',categoria:u.partner.category||'',area:u.partner.area||'',desconto:u.partner.discountText||'',item:u.item,
+      valorOriginal:reais(u.orig),valorPago:reais(u.paid),economia:reais(u.economy),name:u.name,cpf:u.cpf,email:u.email,whatsapp:u.whatsapp,aceiteComunicacao:u.aceiteComunicacao?'sim':'não'};
+    // O Google não devolve resposta legível para outra página; o envio é considerado feito se a rede aceitar.
+    envios.push(fetch(PLANILHA_USOS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(linha)}).then(function(){return true}).catch(function(){return false}));
+  }
+  return Promise.all(envios).then(function(r){if(r.indexOf(true)<0)throw new Error('Não foi possível registrar agora. Tente novamente.');return{ok:true}});
+}
 function api(action,payload){
-  if(AUTH_URL&&action==='usage.public'){
-    return fetch(AUTH_URL+'/api/uso',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.error||'Não foi possível registrar agora. Tente novamente.');return j})});
-  }
-  if(AUTH_URL&&action==='auth.login'){
-    return fetch(AUTH_URL+'/api/'+action,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Erro '+r.status);store('session',j.session);return j.session||j})});
-  }
+  if(ENVIO_REAL&&action==='usage.public')return enviarUso(payload);
   if(!DEMO){
     return fetch(API_BASE_URL+'/api/'+action,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload||{})})
       .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Erro '+r.status);return j})});
@@ -224,7 +244,7 @@ function demoApi(a,p){
       if(row.action==='update'&&row.matchId){var k=parts.findIndex(function(x){return x.id===row.matchId});Object.keys(row.data).forEach(function(f){if(row.data[f]!=='')parts[k][f]=row.data[f]});r.updated++;return}
       parts.push(Object.assign({id:uid('p'),active:true,services:[],whatsappConfirmed:false,notes:''},row.data));r.created++;
     });store('partners',parts);return r;
-  case 'auth.login':var c=clients.find(function(x){return x.email===normEmail(p.email)});if(!c)throw new Error('E-mail não encontrado como cliente Digna');store('session',{role:'cliente',clientId:c.id,name:c.name});return session();
+  case 'auth.login_demo_desativado':var c=clients.find(function(x){return x.email===normEmail(p.email)});if(!c)throw new Error('E-mail não encontrado como cliente Digna');store('session',{role:'cliente',clientId:c.id,name:c.name});return session();
   case 'auth.staff':var u=(store('users')||[]).find(function(x){return x.email===p.email&&x.pass===p.pass});if(!u)throw new Error('Credenciais inválidas');store('session',{role:u.role,name:u.name,email:u.email});return session();
   case 'auth.logout':store('session',null);return true;
   case 'me':var s=need(['cliente']);var cl=clients.find(function(x){return x.id===s.clientId});
@@ -257,7 +277,7 @@ function render(){
   Promise.resolve(fn(parts.slice(1),q)).catch(function(e){view.innerHTML='<div class="dp-sec"><div class="dp-note dp-err">'+esc(e.message)+'</div></div>'});
   window.scrollTo(0,root.offsetTop);
 }
-document.getElementById('dp-mode').textContent=(DEMO&&!AUTH_URL)?'Demonstração':'Benefícios';
+document.getElementById('dp-mode').textContent=ENVIO_REAL?'Benefícios':'Demonstração';
 
 /* ================== COMPONENTES ================== */
 function partnerCard(p){
@@ -295,7 +315,7 @@ route('home',function(){
       '<h2 class="dp-h" style="margin-top:20px">Categorias</h2><div class="dp-chips">'+cats.map(function(c){return '<a class="dp-chip" href="#/parceiros?category='+encodeURIComponent(c)+'">'+esc(c)+'</a>'}).join('')+'</div></div>'+
       '<div class="dp-band"><h2>Quanto você economiza?</h2><p style="margin:6px 0 12px;color:var(--navy)">Simule o desconto antes de ir ao parceiro.</p><a class="dp-btn navy" href="#/descontometro">Abrir descontômetro</a></div>';
     if(hl.length)html+='<div class="dp-sec"><h2 class="dp-h">Parceiros em destaque</h2><div class="dp-note dp-warn" style="margin:0 0 12px">Seção provisória: o significado da coluna “Destaque” ainda precisa ser confirmado.</div><div class="dp-list">'+hl.map(partnerCard).join('')+'</div></div>';
-    html+='<div class="dp-sec"><a class="dp-btn ghost full" href="#/conta">Ver meu histórico</a></div>';
+    html+='<div class="dp-sec"><a class="dp-btn ghost full" href="#/usei">Usei um benefício</a></div>';
     view.innerHTML=html;
     document.getElementById('hs').onsubmit=function(e){e.preventDefault();go('/parceiros?q='+encodeURIComponent(this.q.value))};
     document.getElementById('hc').onchange=function(){if(this.value)go('/parceiros?city='+encodeURIComponent(this.value))};
@@ -402,7 +422,7 @@ route('usei',function(_,q){
       '<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13px;color:var(--muted)"><input type="checkbox" id="uok" style="width:auto;min-height:0;margin-top:3px" required> Autorizo a Digna a usar estes dados para registrar o uso do benefício e melhorar a rede de parceiros.</label>'+
       '<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13px;color:var(--muted);margin-top:8px"><input type="checkbox" id="ucom" style="width:auto;min-height:0;margin-top:3px"> Quero receber novidades e benefícios da Digna por e-mail e WhatsApp.</label>'+
       '<button class="dp-btn full" id="ubtn" style="margin-top:16px">Registrar uso</button></form>'+
-      '<p class="dp-meta" style="margin-top:16px;text-align:center"><a href="#/admin" style="color:var(--primary);font-weight:700">Acesso da equipe Parcerias</a></p></div>';
+      '</div>';
     function info(p){var el=document.getElementById('upinfo'),dl=document.getElementById('uitems');
       el.innerHTML=p?'<div class="dp-note">'+esc([p.category,p.district,p.city].filter(Boolean).join(' · '))+(p.discountText?' · desconto <b>'+esc(p.discountText)+'</b>':'')+'</div>':'';
       dl.innerHTML=p&&p.services?p.services.map(function(s){return '<option value="'+esc(s.name)+'">'}).join(''):''}
@@ -433,37 +453,6 @@ route('usei',function(_,q){
         view.innerHTML='<section class="dp-hero"><div class="dp-solid" style="font-size:32px">Uso registrado!</div><p>Obrigado por contar pra gente. Isso ajuda a Digna a fortalecer a rede de parceiros.</p></section><div class="dp-sec"><a class="dp-btn full" href="#/parceiros">Ver outros parceiros</a></div>';
       }).catch(function(err){btn.disabled=false;btn.textContent='Registrar uso';toast(err.message)});
     };
-  });
-});
-
-route('conta',function(args,q){
-  var s=session();
-  if(!s||s.role!=='cliente'){
-    view.innerHTML='<section class="dp-hero"><div class="dp-solid" style="font-size:32px">Minha conta</div><p>Acesse para ver seu histórico e registrar utilizações.</p></section><div class="dp-sec"><form id="lf" class="dp-card">'+
-      '<label for="lmail">Seu e-mail cadastrado</label><input id="lmail" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" required>'+
-      (DEMO&&!AUTH_URL?'<div class="dp-note">Demonstração: use ana.demo@exemplo.com.</div>':'')+
-      '<button class="dp-btn full" id="lbtn" style="margin-top:14px">Entrar</button></form><p class="dp-meta" style="margin-top:16px;text-align:center"><a href="#/admin" style="color:var(--primary);font-weight:700">Acesso da equipe Parcerias</a></p></div>';
-    var btn=document.getElementById('lbtn');
-    document.getElementById('lf').onsubmit=function(e){e.preventDefault();btn.disabled=true;
-      api('auth.login',{email:document.getElementById('lmail').value}).then(function(){toast('Bem-vinda(o)!');render()}).catch(function(err){btn.disabled=false;toast(err.message)});
-    };
-    return;
-  }
-  if(args[0]==='registrar')return registerForm('cliente');
-  return api('me').then(function(d){
-    var from=q.de||'',to=q.ate||'';var us=d.usages.filter(function(u){return(!from||u.date>=from)&&(!to||u.date<=to)}),t=totals(us);
-    var ben={};d.client.beneficiaries.forEach(function(b){ben[b.id]=b.name});
-    view.innerHTML='<section class="dp-hero"><div class="dp-pills"><span class="dp-pill">contrato '+esc(d.client.contract||'')+'</span></div><h1 style="font-size:28px;position:relative;z-index:1">Olá, '+esc(d.client.name)+'</h1></section><div class="dp-sec">'+
-      '<div class="dp-grid2"><div class="dp-stat lime"><b>'+money(t.economy)+'</b><span>economia confirmada</span></div><div class="dp-stat navy"><b>'+t.count+'</b><span>utilizações confirmadas</span></div></div>'+
-      '<a class="dp-btn blue full" style="margin-top:12px" href="#/conta/registrar">Registrar utilização</a>'+
-      '<h2 class="dp-h" style="margin-top:22px">Meu histórico</h2><div class="dp-grid2"><div><label for="hde">De</label><input type="date" id="hde" value="'+from+'"></div><div><label for="hate">Até</label><input type="date" id="hate" value="'+to+'"></div></div>'+
-      '<div class="dp-list" style="margin-top:14px">'+(us.length?us.map(function(u){return '<div class="dp-card"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(u.partnerSnapshot.name)+'</b>'+statusTag(u.status)+'</div>'+
-        '<div class="dp-meta">'+dateBR(u.date)+' · '+esc(u.location)+'</div><div class="dp-meta">'+esc(ben[u.beneficiaryId]||'')+' · '+esc(u.item)+'</div>'+
-        '<div class="dp-row" style="font-size:14px"><span>Original: <b>'+money(u.orig)+'</b></span><span>Pago: <b>'+money(u.paid)+'</b></span><span>Economia: <b>'+money(u.economy)+'</b></span></div></div>'}).join(''):'<div class="dp-empty">Nenhuma utilização no período. Conheça os parceiros e comece a economizar.</div>')+'</div>'+
-      '<button class="dp-btn ghost full" id="lo" style="margin-top:20px">Sair</button></div>';
-    function f(){go('/conta?de='+document.getElementById('hde').value+'&ate='+document.getElementById('hate').value)}
-    document.getElementById('hde').onchange=f;document.getElementById('hate').onchange=f;
-    document.getElementById('lo').onclick=function(){api('auth.logout').then(function(){go('/')})};
   });
 });
 
