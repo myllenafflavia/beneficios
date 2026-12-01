@@ -29,3 +29,11 @@ Depois, preencher `AUTH_URL` no topo do script do portal com o endereço gerado 
 2. Cadastre na Vercel `RD_CLIENT_ID`, `RD_CLIENT_SECRET`, `SESSION_SECRET` e `SETUP_KEY`, e faça um novo deploy.
 3. Abra `https://SEU-PROJETO.vercel.app/api/rd-autorizar?chave=SUA_SETUP_KEY`, autorize no RD e copie o valor exibido.
 4. Cadastre esse valor como `RD_REFRESH_TOKEN` na Vercel e faça um novo deploy.
+
+## Registro de uso do benefício (sem login)
+O cliente abre "Registrar uso" (ou "Usei este benefício" na página do parceiro) e informa parceiro, serviço ou produto, data, valores (opcionais), nome, CPF de quem usou e e-mail. A rota `/api/uso` grava em dois lugares:
+
+1. **RD Station**: conversão `uso-beneficio-digna` no contato do e-mail. Para os detalhes aparecerem no contato, crie no RD (Configurações > Campos personalizados) os campos com estes identificadores: `cf_cpf`, `cf_uso_parceiro`, `cf_uso_cidade`, `cf_uso_servico`, `cf_uso_data`, `cf_uso_desconto`, `cf_uso_valor_pago`, `cf_uso_economia`. Sem eles, a conversão é registrada só com nome e e-mail. O contato guarda os dados do último uso; o histórico completo fica na planilha.
+2. **Planilha de usos (Google Sheets)**: uma linha por uso, com todos os detalhes. Instalação em `scripts/planilha-usos.gs`. Variáveis na Vercel: `USOS_PLANILHA_URL` e `USOS_PLANILHA_CHAVE`.
+
+O registro só falha para o cliente se nenhum dos dois destinos aceitar.

@@ -18,7 +18,7 @@
     <a href="#/" data-r="home"><span>⌂</span>Início</a>
     <a href="#/parceiros" data-r="parceiros"><span>⌕</span>Parceiros</a>
     <a href="#/descontometro" data-r="descontometro"><span>%</span>Descontômetro</a>
-    <a href="#/conta" data-r="conta"><span>◉</span>Minha conta</a>
+    <a href="#/usei" data-r="usei"><span>✓</span>Registrar uso</a>
   </nav>
   <div id="dp-toast" class="dp-toast" role="status"></div>
 </div>
@@ -141,6 +141,9 @@ function toCents(v){if(v==null||v==='')return null;var n=Number(String(v).replac
 function dateBR(iso){if(!iso)return '';var p=iso.slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0]}
 function normEmail(e){return String(e||'').trim().toLowerCase()}
 function maskEmail(e){var a=e.split('@');return a[0].slice(0,2)+'***@'+a[1]}
+function cpfValido(c){c=String(c||'').replace(/\D/g,'');if(c.length!==11||/^(\d)\1{10}$/.test(c))return false;
+  for(var t=9;t<11;t++){var s=0;for(var i=0;i<t;i++)s+=Number(c[i])*(t+1-i);if(((s*10)%11)%10!==Number(c[t]))return false}return true}
+function maskCpf(v){v=String(v).replace(/\D/g,'').slice(0,11);return v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')}
 function uid(p){return (p||'id')+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function initials(n){return norm(n).replace(/[^a-z ]/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w[0].toUpperCase()}).join('')||'D'}
 function toast(m){var t=document.getElementById('dp-toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show')},2600)}
@@ -192,6 +195,9 @@ function mkUsage(o){
    Todas as telas chamam api(...). Em modo DEMO responde com localStorage.
    Em produção, cada chamada vira um fetch ao backend, que valida sessão e permissões no servidor. */
 function api(action,payload){
+  if(AUTH_URL&&action==='usage.public'){
+    return fetch(AUTH_URL+'/api/uso',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.error||'Não foi possível registrar agora. Tente novamente.');return j})});
+  }
   if(AUTH_URL&&action==='auth.login'){
     return fetch(AUTH_URL+'/api/'+action,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Erro '+r.status);store('session',j.session);return j.session||j})});
   }
@@ -207,6 +213,7 @@ function demoApi(a,p){
   var parts=store('partners')||[],usages=store('usages')||[],clients=store('clients')||[];
   switch(a){
   case 'partners.public':return parts.filter(function(x){return x.active});
+  case 'usage.public':var lst=store('usos_publicos')||[];if(!lst.some(function(x){return x.idem===p.idem}))lst.push(Object.assign({at:new Date().toISOString()},p));store('usos_publicos',lst);return{ok:true};
   case 'partners.all':need(['parcerias','admin']);return parts;
   case 'partners.save':need(['parcerias','admin']);var i=parts.findIndex(function(x){return x.id===p.id});if(i>=0)parts[i]=p;else parts.push(p);store('partners',parts);return p;
   case 'partners.import':need(['parcerias','admin']);
@@ -250,7 +257,7 @@ function render(){
   Promise.resolve(fn(parts.slice(1),q)).catch(function(e){view.innerHTML='<div class="dp-sec"><div class="dp-note dp-err">'+esc(e.message)+'</div></div>'});
   window.scrollTo(0,root.offsetTop);
 }
-document.getElementById('dp-mode').textContent=DEMO?'Demonstração':'Benefícios';
+document.getElementById('dp-mode').textContent=(DEMO&&!AUTH_URL)?'Demonstração':'Benefícios';
 
 /* ================== COMPONENTES ================== */
 function partnerCard(p){
@@ -335,7 +342,8 @@ route('parceiro',function(args){
       (tel?'<a class="dp-btn navy" href="tel:'+tel+'">Ligar</a>':'')+
       (ig?'<a class="dp-btn navy" target="_blank" rel="noopener" href="https://instagram.com/'+encodeURIComponent(ig)+'">Ver Instagram</a>':'')+
       (p.whatsappConfirmed&&tel?'<a class="dp-btn navy" target="_blank" rel="noopener" href="https://wa.me/55'+tel+'">WhatsApp</a>':'')+
-      '<a class="dp-btn" href="#/descontometro?p='+p.id+'">Calcular desconto</a></div></div>';
+      '<a class="dp-btn" href="#/descontometro?p='+p.id+'">Calcular desconto</a></div>'+
+      '<a class="dp-btn blue full" style="margin-top:12px" href="#/usei?p='+p.id+'">Usei este benefício</a></div>';
   });
 });
 
@@ -374,6 +382,53 @@ route('descontometro',function(_,q){
     }
     function redraw(id){var e=document.getElementById(id),pos=e.selectionStart;draw();var n=document.getElementById(id);n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}
     draw();
+  });
+});
+
+/* Registro de uso do benefício: sem login. Vai para o servidor, que grava no RD Station e na planilha de usos. */
+route('usei',function(_,q){
+  return api('partners.public').then(function(ps){
+    var idem=uid('uso'),hoje=new Date().toISOString().slice(0,10);
+    view.innerHTML='<section class="dp-hero"><div class="dp-pills"><span class="dp-pill">conta pra gente</span><span class="dp-dot"></span></div><div class="dp-outline" style="font-size:32px">Usei meu</div><div class="dp-solid" style="font-size:32px">benefício</div><p>Registre onde você usou o desconto Digna. Leva menos de um minuto.</p></section>'+
+      '<div class="dp-sec"><form id="uf" class="dp-card" novalidate>'+
+      pickerHTML('up',ps,q.p||'','Onde você usou')+'<div id="upinfo"></div>'+
+      '<label for="uitem">Qual serviço ou produto?</label><input id="uitem" list="uitems" maxlength="120" placeholder="Ex.: consulta, exame de sangue, óculos" required><datalist id="uitems"></datalist>'+
+      '<label for="udata">Quando?</label><input type="date" id="udata" value="'+hoje+'" max="'+hoje+'" required>'+
+      '<div class="dp-grid2"><div><label for="uorig">Valor sem desconto</label><input id="uorig" inputmode="decimal" placeholder="Opcional"></div><div><label for="upago">Valor que pagou</label><input id="upago" inputmode="decimal" placeholder="Opcional"></div></div><div id="ucalc"></div>'+
+      '<label for="unome">Seu nome</label><input id="unome" autocomplete="name" maxlength="100" required>'+
+      '<label for="ucpf">CPF de quem usou</label><input id="ucpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14" required>'+
+      '<label for="umail">Seu e-mail</label><input id="umail" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" required>'+
+      '<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13px;color:var(--muted)"><input type="checkbox" id="uok" style="width:auto;min-height:0;margin-top:3px" required> Autorizo a Digna a usar estes dados para registrar o uso do benefício e melhorar a rede de parceiros.</label>'+
+      '<button class="dp-btn full" id="ubtn" style="margin-top:16px">Registrar uso</button></form>'+
+      '<p class="dp-meta" style="margin-top:16px;text-align:center"><a href="#/admin" style="color:var(--primary);font-weight:700">Acesso da equipe Parcerias</a></p></div>';
+    function info(p){var el=document.getElementById('upinfo'),dl=document.getElementById('uitems');
+      el.innerHTML=p?'<div class="dp-note">'+esc([p.category,p.district,p.city].filter(Boolean).join(' · '))+(p.discountText?' · desconto <b>'+esc(p.discountText)+'</b>':'')+'</div>':'';
+      dl.innerHTML=p&&p.services?p.services.map(function(s){return '<option value="'+esc(s.name)+'">'}).join(''):''}
+    bindPicker('up',ps,info);info(ps.find(function(x){return x.id===q.p}));
+    var cpf=document.getElementById('ucpf');cpf.oninput=function(){this.value=maskCpf(this.value)};
+    function calc(){var o=toCents(document.getElementById('uorig').value),v=toCents(document.getElementById('upago').value),el=document.getElementById('ucalc');
+      if(isNaN(o)||isNaN(v)||(o!=null&&o<0)||(v!=null&&v<0)){el.innerHTML='<div class="dp-note dp-err">Valor inválido.</div>';return false}
+      if(o!=null&&v!=null&&v>o){el.innerHTML='<div class="dp-note dp-err">O valor pago está maior que o valor sem desconto.</div>';return false}
+      el.innerHTML=o>0&&v!=null?'<div class="dp-note">Você economizou <b>'+money(o-v)+'</b></div>':'';return true}
+    document.getElementById('uorig').oninput=calc;document.getElementById('upago').oninput=calc;
+    document.getElementById('uf').onsubmit=function(e){e.preventDefault();
+      var pid=document.getElementById('up').value,p=ps.find(function(x){return x.id===pid}),g=function(id){return document.getElementById(id).value.trim()};
+      if(!p)return toast('Escolha o parceiro na lista');
+      if(!g('uitem'))return toast('Conte qual serviço ou produto');
+      if(!g('udata'))return toast('Informe a data');
+      if(!g('unome'))return toast('Informe seu nome');
+      if(!cpfValido(g('ucpf')))return toast('CPF inválido');
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g('umail')))return toast('E-mail inválido');
+      if(!document.getElementById('uok').checked)return toast('Marque a autorização para enviar');
+      if(!calc())return;
+      var o=toCents(g('uorig')),v=toCents(g('upago'));
+      var uso={idem:idem,partner:{name:p.name,city:p.city,uf:p.uf,district:p.district,address:p.address,category:p.category,area:p.area,discountText:p.discountText},
+        item:g('uitem'),date:g('udata'),orig:o,paid:v,economy:(o!=null&&v!=null)?o-v:null,name:g('unome'),cpf:g('ucpf').replace(/\D/g,''),email:normEmail(g('umail'))};
+      var btn=document.getElementById('ubtn');btn.disabled=true;btn.textContent='Enviando…';
+      api('usage.public',uso).then(function(){
+        view.innerHTML='<section class="dp-hero"><div class="dp-solid" style="font-size:32px">Uso registrado!</div><p>Obrigado por contar pra gente. Isso ajuda a Digna a fortalecer a rede de parceiros.</p></section><div class="dp-sec"><a class="dp-btn full" href="#/parceiros">Ver outros parceiros</a></div>';
+      }).catch(function(err){btn.disabled=false;btn.textContent='Registrar uso';toast(err.message)});
+    };
   });
 });
 
