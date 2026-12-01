@@ -40,11 +40,20 @@ function norm(s) { return txt(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowe
 function marca(n) { return norm(n).split(' | ')[0].split(' - ')[0].trim(); }
 function idx(k) { for (var i = 0; i < COLUNAS.length; i++) if (COLUNAS[i][0] === k) return i; return -1; }
 function hoje() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'); }
-function dataStr(v) { return v instanceof Date ? Utilities.formatDate(v, TZ, 'yyyy-MM-dd') : txt(v); }
+// O Google converte "2026-12-01" em data no fuso da planilha; lemos de volta no mesmo fuso.
+function tzPlanilha() { return SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone() || TZ; }
+function dataStr(v) { return v instanceof Date ? Utilities.formatDate(v, tzPlanilha(), 'yyyy-MM-dd') : txt(v).slice(0, 10); }
+// Acha a aba pelo nome ignorando maiúsculas, acentos e espaços nas pontas; cria se não existir.
 function aba(nome, cab) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet(), s = ss.getSheetByName(nome);
-  if (!s) { s = ss.insertSheet(nome); s.appendRow(cab); }
-  return s;
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), all = ss.getSheets();
+  for (var i = 0; i < all.length; i++) if (norm(all[i].getName()) === norm(nome)) return all[i];
+  var s = ss.insertSheet(nome); s.appendRow(cab); return s;
+}
+// A aba de usos é a primeira que não seja Acessos nem Confirmações.
+function abaUsos() {
+  var all = SpreadsheetApp.getActiveSpreadsheet().getSheets();
+  for (var i = 0; i < all.length; i++) { var n = norm(all[i].getName()); if (n !== norm(ABA_ACESSOS) && n !== norm(ABA_CONF)) return all[i]; }
+  return all[0];
 }
 function linhas(s) { return s.getLastRow() > 1 ? s.getRange(2, 1, s.getLastRow() - 1, s.getLastColumn()).getValues() : []; }
 
@@ -60,7 +69,7 @@ function doPost(e) {
 // ---------- 1. Registro vindo do portal dos clientes ----------
 function registrar(d) {
   if (CHAVE && d.chave !== CHAVE) return ContentService.createTextOutput('negado');
-  var s = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  var s = abaUsos();
   if (s.getLastRow() === 0) s.appendRow(COLUNAS.map(function (c) { return c[1]; }));
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
@@ -82,7 +91,7 @@ function acesso(pin) {
   return null;
 }
 function buscarUso(codigo) {
-  var rows = linhas(SpreadsheetApp.getActiveSpreadsheet().getSheets()[0]), ic = idx('codigo'), achado = null;
+  var rows = linhas(abaUsos()), ic = idx('codigo'), achado = null;
   for (var i = 0; i < rows.length; i++) {
     if (txt(rows[i][ic]).toUpperCase() === codigo) {
       var r = rows[i];

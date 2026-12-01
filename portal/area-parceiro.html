@@ -68,7 +68,9 @@ function parseMoney(v){v=String(v||'').replace(/[^\d.,]/g,'');if(!v)return null;
 function maskCode(v){v=String(v).toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.indexOf('DG')===0)v=v.slice(2);return v?'DG-'+v.slice(0,4):''}
 function call(body){
   return fetch(PLANILHA_USOS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
-   .then(function(r){return r.json()}).catch(function(){throw new Error('Sem conexão com o sistema. Tente novamente.')});
+   .then(function(r){return r.text()},function(){throw new Error('Sem conexão com a internet. Tente novamente.')})
+   .then(function(tx){try{return JSON.parse(tx)}catch(e){
+     throw new Error(/^ok$/i.test(tx.trim())?'O sistema da planilha ainda está na versão antiga. Atualize o script e crie uma nova versão da implantação.':'O sistema da planilha não respondeu como esperado. Confira se a implantação está com acesso para Qualquer pessoa.')}});
 }
 function hero(a,b,sub){return '<section class="pp-hero"><h1>'+a+'<span>'+b+'</span></h1>'+(sub?'<p>'+sub+'</p>':'')+'</section>'}
 function who(){return '<div class="pp-who"><span>Atendendo como <b>'+esc(st.parceiro)+'</b></span><button class="pp-link" id="pp-sair" type="button">Sair</button></div>'}
