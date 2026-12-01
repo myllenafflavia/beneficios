@@ -1,0 +1,144 @@
+<!--
+  ÁREA DO PARCEIRO DIGNA
+  Inserir este bloco inteiro em um "HTML personalizado" de uma Landing Page SEPARADA da página dos clientes.
+  O atendente entra com o código de acesso do estabelecimento, digita o código do cliente e confirma serviço e valores.
+  Depende do script da planilha (scripts/planilha-usos.gs) atualizado e do endereço dele abaixo.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Saira:wght@400;500;600;700&display=swap" rel="stylesheet">
+<div id="dp-parceiro">
+  <header class="pp-top"><span class="pp-logo">Digna<sup>®</sup></span><span class="pp-tag">Área do parceiro</span></header>
+  <main id="pp-view" aria-live="polite"></main>
+  <div id="pp-toast" class="pp-toast" role="status"></div>
+</div>
+<style>
+#dp-parceiro{--navy:#1C1767;--royal:#2951A8;--sky:#3E9FFF;--lime:#C1F437;--bg:#F4F6FC;--line:#E3E7F3;--muted:#5A6088;--danger:#C0392B;--ok:#157A4B;
+  font-family:'Saira',system-ui,sans-serif;color:var(--navy);background:var(--bg);max-width:560px;margin:0 auto;min-height:100vh;box-sizing:border-box;font-size:16px;line-height:1.4}
+#dp-parceiro *,#dp-parceiro *::before,#dp-parceiro *::after{box-sizing:border-box}
+#dp-parceiro h1,#dp-parceiro h2,#dp-parceiro h3{font-family:'Poppins',sans-serif;margin:0;line-height:1.1;letter-spacing:-.02em}
+#dp-parceiro p{margin:0}
+#dp-parceiro input,#dp-parceiro button{font:inherit;color:inherit}
+.pp-top{background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px 16px}
+.pp-logo{font-family:Georgia,serif;font-size:28px;font-weight:700}.pp-logo sup{font-size:10px}
+.pp-tag{background:var(--lime);color:var(--navy);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+.pp-hero{background:var(--navy);color:#fff;padding:24px 20px 28px;position:relative;overflow:hidden}
+.pp-hero::after{content:"";position:absolute;right:-56px;top:-56px;width:120px;height:120px;background:var(--sky);border-radius:0 0 0 28px}
+.pp-hero h1{font-weight:800;font-size:32px;position:relative;z-index:1;max-width:85%}
+.pp-hero h1 span{display:block;color:var(--lime)}
+.pp-hero p{margin-top:10px;font-size:16px;opacity:.92;position:relative;z-index:1}
+.pp-sec{padding:20px 16px}
+.pp-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(29,26,102,.06),0 4px 14px rgba(29,26,102,.06)}
+.pp-card+.pp-card{margin-top:12px}
+.pp-card label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.pp-card label:first-child{margin-top:0}
+.pp-card input{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;font-size:17px}
+.pp-card input:focus{outline:3px solid var(--sky);outline-offset:1px;border-color:var(--royal)}
+.pp-big{font-family:'Poppins',sans-serif;font-weight:800;font-size:30px;letter-spacing:.08em;text-align:center;text-transform:uppercase}
+.pp-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:999px;background:var(--lime);color:var(--navy);font-family:'Poppins',sans-serif;font-weight:700;font-size:16px;cursor:pointer;margin-top:16px}
+.pp-btn.ghost{background:transparent;border:2px solid var(--navy)}
+.pp-btn[disabled]{opacity:.5;cursor:not-allowed}
+.pp-link{background:none;border:0;padding:0;color:var(--royal);font-weight:600;cursor:pointer;text-decoration:underline}
+.pp-err{background:#FDE8E8;border-left:4px solid var(--danger);padding:12px 14px;border-radius:10px;margin-top:14px;font-size:15px}
+.pp-warn{background:#FFF6DD;border-left:4px solid #C98A00;padding:12px 14px;border-radius:10px;margin-top:14px;font-size:15px}
+.pp-note{background:#EAF4FF;border-left:4px solid var(--sky);padding:12px 14px;border-radius:10px;margin-top:14px;font-size:15px}
+.pp-who{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;font-size:14px;color:var(--muted)}
+.pp-who b{color:var(--navy);font-family:'Poppins',sans-serif}
+.pp-client{background:var(--navy);color:#fff;border-radius:18px;padding:18px}
+.pp-client small{display:block;opacity:.8;font-size:13px}
+.pp-client h2{font-size:24px;margin:2px 0 12px}
+.pp-disc{display:inline-block;background:var(--lime);color:var(--navy);font-family:'Poppins',sans-serif;font-weight:800;font-size:22px;border-radius:12px;padding:4px 14px}
+.pp-ok{background:var(--lime);border-radius:20px;padding:26px 20px;text-align:center}
+.pp-ok h2{font-size:30px}.pp-ok .v{font-family:'Poppins',sans-serif;font-weight:800;font-size:46px;margin:10px 0 2px}
+.pp-calc{margin-top:14px;padding:14px;border-radius:12px;background:#EEF4FF;font-size:15px}
+.pp-calc b{font-family:'Poppins',sans-serif}
+.pp-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0B0A2E;color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;z-index:50}
+.pp-toast.show{opacity:1}
+</style>
+<script>
+(function(){
+'use strict';
+var PLANILHA_USOS_URL='https://script.google.com/macros/s/AKfycbyv8MJeGT0AO9TbRUazP2FbVLhG-v_oz_a--zWgT2lxDXIOgJsgRqyg4HiEpLjIFwSE/exec';
+var view=document.getElementById('pp-view');
+var st={pin:'',parceiro:'',codigo:'',cliente:null};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function store(k,v){try{if(v===undefined)return localStorage.getItem('pp_'+k);if(v===null)localStorage.removeItem('pp_'+k);else localStorage.setItem('pp_'+k,v)}catch(e){return null}}
+function toast(m){var t=document.getElementById('pp-toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show')},2800)}
+function money(n){return Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function parseMoney(v){v=String(v||'').replace(/[^\d.,]/g,'');if(!v)return null;if(v.indexOf(',')>=0)v=v.replace(/\./g,'').replace(',','.');var n=Number(v);return isFinite(n)?n:NaN}
+function maskCode(v){v=String(v).toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.indexOf('DG')===0)v=v.slice(2);return v?'DG-'+v.slice(0,4):''}
+function call(body){
+  return fetch(PLANILHA_USOS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
+   .then(function(r){return r.json()}).catch(function(){throw new Error('Sem conexão com o sistema. Tente novamente.')});
+}
+function hero(a,b,sub){return '<section class="pp-hero"><h1>'+a+'<span>'+b+'</span></h1>'+(sub?'<p>'+sub+'</p>':'')+'</section>'}
+function who(){return '<div class="pp-who"><span>Atendendo como <b>'+esc(st.parceiro)+'</b></span><button class="pp-link" id="pp-sair" type="button">Sair</button></div>'}
+function bindSair(){var b=document.getElementById('pp-sair');if(b)b.onclick=function(){store('pin',null);st.pin='';st.parceiro='';telaAcesso()}}
+
+function telaAcesso(msg){
+  view.innerHTML=hero('Confirme o uso','do benefício Digna','Entre com o código de acesso do seu estabelecimento.')+
+    '<div class="pp-sec"><form class="pp-card" id="pp-f"><label for="pp-pin">Código de acesso</label><input id="pp-pin" class="pp-big" autocomplete="off" autocapitalize="characters" maxlength="10" placeholder="______">'+
+    (msg?'<div class="pp-err">'+esc(msg)+'</div>':'')+'<button class="pp-btn" id="pp-go">Entrar</button></form>'+
+    '<p style="text-align:center;margin-top:16px;color:#5A6088;font-size:14px">Não tem o código? Peça ao setor de Parcerias da Digna.</p></div>';
+  var f=document.getElementById('pp-f'),inp=document.getElementById('pp-pin');
+  f.onsubmit=function(e){e.preventDefault();var pin=inp.value.trim().toUpperCase();if(!pin)return toast('Digite o código de acesso');
+    var b=document.getElementById('pp-go');b.disabled=true;b.textContent='Entrando…';
+    call({acao:'entrar',pin:pin}).then(function(r){if(!r.ok){b.disabled=false;b.textContent='Entrar';return telaAcesso(r.erro||'Código de acesso inválido')}
+      st.pin=pin;st.parceiro=r.parceiro;store('pin',pin);telaCodigo()}).catch(function(err){b.disabled=false;b.textContent='Entrar';toast(err.message)})};
+}
+
+function telaCodigo(msg,tipo){
+  view.innerHTML=hero('Código do','cliente','Peça para ver a tela do código e digite abaixo.')+
+    '<div class="pp-sec">'+who()+'<form class="pp-card" id="pp-f"><label for="pp-cod">Código que aparece na tela do cliente</label><input id="pp-cod" class="pp-big" autocomplete="off" autocapitalize="characters" inputmode="text" placeholder="DG-XXXX" maxlength="7">'+
+    (msg?'<div class="'+(tipo||'pp-err')+'">'+esc(msg)+'</div>':'')+'<button class="pp-btn" id="pp-go">Verificar código</button></form></div>';
+  bindSair();var inp=document.getElementById('pp-cod');inp.oninput=function(){this.value=maskCode(this.value)};inp.focus();
+  document.getElementById('pp-f').onsubmit=function(e){e.preventDefault();var c=inp.value;if(c.length<7)return toast('Digite o código completo');
+    var b=document.getElementById('pp-go');b.disabled=true;b.textContent='Verificando…';
+    call({acao:'validar',pin:st.pin,codigo:c}).then(function(r){
+      if(r.cod==='pin'){store('pin',null);return telaAcesso('Seu código de acesso não vale mais. Entre novamente.')}
+      if(!r.ok){return telaCodigo(r.erro+(r.cliente?' Cliente: '+r.cliente+'.':''),r.cod==='ja_confirmado'?'pp-warn':'pp-err')}
+      st.codigo=c;st.cliente=r;telaConfirmar()}).catch(function(err){b.disabled=false;b.textContent='Verificar código';toast(err.message)})};
+}
+
+function telaConfirmar(){
+  var c=st.cliente;
+  view.innerHTML=hero('Código','válido','Informe o que foi atendido e os valores.')+
+    '<div class="pp-sec">'+who()+'<div class="pp-client"><small>Cliente</small><h2>'+esc(c.cliente)+'</h2><small>Desconto anunciado</small>'+(c.desconto?'<span class="pp-disc">'+esc(c.desconto)+'</span>':'<span>não informado</span>')+'</div>'+
+    '<form class="pp-card" id="pp-f" style="margin-top:12px" novalidate><label for="pp-srv">Serviço ou produto</label><input id="pp-srv" maxlength="120" placeholder="Ex.: consulta, hemograma, óculos">'+
+    '<label for="pp-orig">Valor sem desconto (R$)</label><input id="pp-orig" inputmode="decimal" placeholder="0,00">'+
+    '<label for="pp-pago">Valor pago pelo cliente (R$)</label><input id="pp-pago" inputmode="decimal" placeholder="0,00"><div id="pp-calc"></div>'+
+    '<label for="pp-at">Seu nome (opcional)</label><input id="pp-at" maxlength="60" autocomplete="name" placeholder="Quem atendeu">'+
+    '<button class="pp-btn" id="pp-go">Confirmar atendimento</button><button class="pp-btn ghost" id="pp-back" type="button">Voltar</button></form></div>';
+  bindSair();
+  var o=document.getElementById('pp-orig'),p=document.getElementById('pp-pago'),box=document.getElementById('pp-calc');
+  function calc(){var a=parseMoney(o.value),b=parseMoney(p.value);box.innerHTML='';
+    if(isNaN(a)||isNaN(b)){box.innerHTML='<div class="pp-err">Valor inválido.</div>';return false}
+    if(a!=null&&b!=null){if(b>a){box.innerHTML='<div class="pp-err">O valor pago não pode ser maior que o valor sem desconto.</div>';return false}
+      if(a>0){var e=a-b,pc=Math.round(e/a*1000)/10;box.innerHTML='<div class="pp-calc">Economia do cliente: <b>'+money(e)+'</b> ('+String(pc).replace('.',',')+'% de desconto)</div>'}}
+    return true}
+  o.oninput=calc;p.oninput=calc;
+  document.getElementById('pp-back').onclick=function(){telaCodigo()};
+  document.getElementById('pp-f').onsubmit=function(e){e.preventDefault();
+    var srv=document.getElementById('pp-srv').value.trim(),a=parseMoney(o.value),b=parseMoney(p.value);
+    if(!srv)return toast('Informe o serviço ou produto');
+    if(a==null||isNaN(a)||a<=0)return toast('Informe o valor sem desconto');
+    if(b==null||isNaN(b)||b<0)return toast('Informe o valor pago');
+    if(!calc())return;
+    var btn=document.getElementById('pp-go');btn.disabled=true;btn.textContent='Confirmando…';
+    call({acao:'confirmar',pin:st.pin,codigo:st.codigo,servico:srv,valorOriginal:a,valorPago:b,atendente:document.getElementById('pp-at').value.trim()}).then(function(r){
+      if(!r.ok){btn.disabled=false;btn.textContent='Confirmar atendimento';return toast(r.erro||'Não foi possível confirmar')}
+      telaPronto(r)}).catch(function(err){btn.disabled=false;btn.textContent='Confirmar atendimento';toast(err.message)})};
+}
+
+function telaPronto(r){
+  view.innerHTML=hero('Atendimento','confirmado','Obrigado! O registro foi salvo.')+
+    '<div class="pp-sec">'+who()+'<div class="pp-ok"><h2>Economia do cliente</h2><div class="v">'+money(r.economia)+'</div><p>'+String(r.percentual).replace('.',',')+'% de desconto aplicado</p></div>'+
+    '<button class="pp-btn" id="pp-novo">Confirmar outro código</button></div>';
+  bindSair();document.getElementById('pp-novo').onclick=function(){telaCodigo()};
+}
+
+var salvo=store('pin');
+if(salvo){view.innerHTML='<div class="pp-sec"><p style="text-align:center;color:#5A6088">Carregando…</p></div>';
+  call({acao:'entrar',pin:salvo}).then(function(r){if(r.ok){st.pin=salvo;st.parceiro=r.parceiro;telaCodigo()}else{store('pin',null);telaAcesso()}}).catch(function(){telaAcesso('Sem conexão com o sistema. Tente novamente.')})}
+else telaAcesso();
+})();
+</script>

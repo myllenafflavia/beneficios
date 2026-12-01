@@ -31,3 +31,24 @@ Enquanto o token e a planilha não forem preenchidos, o portal não gera código
 
 ## Limitação conhecida
 Sem servidor, a validação acontece só na página: alguém com conhecimento técnico conseguiria enviar registros falsos direto para o RD ou para a planilha. O portal também não verifica se quem gera o código é cliente Digna.
+
+## Área do parceiro (confirmação com serviço e valores)
+Segunda página, separada da dos clientes: `portal/area-parceiro.html`, para colar em **outra Landing Page** do RD.
+
+1. O atendente entra com o **código de acesso do estabelecimento** (um por marca, lembrado no celular).
+2. Digita o **código que aparece na tela do cliente** (ex.: DG-4K7P).
+3. O script da planilha confere: o código existe, foi gerado **hoje**, é **daquele parceiro** e ainda não foi confirmado. A página mostra o nome do cliente e o desconto anunciado (o CPF nunca vai para essa tela).
+4. O atendente informa serviço, valor sem desconto e valor pago. A economia e o percentual efetivo são calculados.
+5. A confirmação entra na aba **Confirmações** da planilha, ligada ao código.
+
+### Instalação
+1. Atualize o script (`scripts/planilha-usos.gs`) no Apps Script e crie uma **nova versão** da implantação (o endereço continua o mesmo).
+2. Gere os códigos de acesso: `python3 scripts/gerar_acessos.py acessos-parceiros.csv` (já gerado e enviado a você). Esse arquivo tem segredos: não o coloque no repositório.
+3. Na planilha, crie a aba **Acessos** e importe o CSV (Arquivo, Importar, Inserir novas linhas). Só quem estiver nessa aba entra. Para desativar um parceiro, troque "sim" por "não" na coluna Ativo.
+4. Cole `portal/area-parceiro.html` em uma LP separada e publique.
+5. Entregue a cada parceiro do teste o link da LP e o código de acesso dele.
+
+Parceiros com várias unidades compartilham um código por marca (ex.: Drogasil, Óticas Diniz).
+
+### Limites
+O código de acesso é compartilhado entre os atendentes de uma marca, então a planilha mostra qual parceiro confirmou, não qual atendente (o campo "Seu nome" é opcional e digitado por eles). Não há bloqueio automático por tentativas erradas: o código de acesso tem 6 caracteres sorteados entre 31 opções (cerca de 887 milhões de combinações).
