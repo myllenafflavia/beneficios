@@ -313,6 +313,10 @@
 @keyframes dpPop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
 @keyframes dpGrow{from{flex-grow:.01}}
 @media (prefers-reduced-motion:reduce){#digna-portal .dp-gain.anim,#digna-portal .dp-gain.anim .dp-split .save{animation:none}}
+#digna-portal .dp-psegs{margin:0 -8px 8px;padding:0 8px 4px}
+#digna-portal .dp-psegs .dp-segtab{padding:6px 12px;font-size:13px}
+#digna-portal .dp-pgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+#digna-portal .dp-pgrid select{margin:0;padding:8px 10px;font-size:15px}
 </style>
 
 <script>
@@ -518,19 +522,25 @@ function pickerHTML(id,ps,sel,label){var p=ps.find(function(x){return x.id===sel
     '<div class="dp-pickrow"><input type="search" id="'+id+'_q" autocomplete="off" placeholder="Digite ou escolha na lista" value="'+esc(p?p.name+' · '+p.city:'')+'" aria-controls="'+id+'_r">'+
     '<button type="button" class="dp-pickbtn" id="'+id+'_t" aria-label="Abrir lista de parceiros" aria-expanded="false">'+ICON.down+'</button></div>'+
     '<input type="hidden" id="'+id+'" value="'+esc(sel||'')+'">'+
-    '<div class="dp-pickpanel" id="'+id+'_p" hidden><select id="'+id+'_c" aria-label="Filtrar por cidade"><option value="">Todas as cidades</option>'+cities.map(function(c){return '<option>'+esc(c)+'</option>'}).join('')+'</select>'+
+    '<div class="dp-pickpanel" id="'+id+'_p" hidden><div class="dp-segtabs dp-psegs" id="'+id+'_s">'+[''].concat(AREAS).map(function(a){return '<button type="button" class="dp-segtab'+(a?'':' on')+'" data-pseg="'+esc(a)+'">'+(a?ICON[a]:'')+(a||'Todos')+'</button>'}).join('')+'</div>'+
+    '<div class="dp-pgrid"><select id="'+id+'_c" aria-label="Filtrar por cidade"><option value="">Cidade</option>'+cities.map(function(c){return '<option>'+esc(c)+'</option>'}).join('')+'</select><select id="'+id+'_k" aria-label="Filtrar por categoria"><option value="">Categoria</option></select></div>'+
     '<div class="dp-pickres" id="'+id+'_r" role="listbox"></div></div></div>'}
-function bindPicker(id,ps,onPick){var q=document.getElementById(id+'_q'),r=document.getElementById(id+'_r'),h=document.getElementById(id),pan=document.getElementById(id+'_p'),tg=document.getElementById(id+'_t'),cs=document.getElementById(id+'_c');
+function bindPicker(id,ps,onPick,autoOpen){var seg='',q=document.getElementById(id+'_q'),r=document.getElementById(id+'_r'),h=document.getElementById(id),pan=document.getElementById(id+'_p'),tg=document.getElementById(id+'_t'),cs=document.getElementById(id+'_c');
   var sorted=ps.slice().sort(function(a,b){return a.name.localeCompare(b.name,'pt-BR')});
   function open(o){pan.hidden=!o;tg.setAttribute('aria-expanded',o?'true':'false');tg.classList.toggle('on',o)}
   function show(){var t=h.value?[]:norm(q.value).split(/\s+/).filter(Boolean);
-    var res=sorted.filter(function(p){if(cs.value&&p.city!==cs.value)return false;var hay=norm([p.name,p.city,p.district,p.category,p.uf].join(' '));return t.every(function(w){return hay.indexOf(w)>=0})});
+    var ks=document.getElementById(id+'_k'),cur=ks.value;
+    var cats=uniq(ps.filter(function(p){return (!seg||p.area===seg)&&(!cs.value||p.city===cs.value)}).map(function(p){return p.category}));
+    ks.innerHTML='<option value="">Categoria</option>'+cats.map(function(c){return '<option'+(c===cur?' selected':'')+'>'+esc(c)+'</option>'}).join('');if(cats.indexOf(cur)<0)ks.value='';
+    var res=sorted.filter(function(p){if(seg&&p.area!==seg)return false;if(ks.value&&p.category!==ks.value)return false;if(cs.value&&p.city!==cs.value)return false;var hay=norm([p.name,p.city,p.district,p.category,p.uf].join(' '));return t.every(function(w){return hay.indexOf(w)>=0})});
     var lim=res.slice(0,60);
     r.innerHTML=res.length?lim.map(function(p){return '<button type="button" role="option" data-id="'+p.id+'"><b>'+esc(p.name)+'</b><span>'+esc([p.category,p.district,p.city].filter(Boolean).join(' · '))+'</span>'+(p.discountText?'<em>'+esc(p.discountText)+'</em>':'')+'</button>'}).join('')+(res.length>60?'<div class="dp-pickmore">Mostrando 60 de '+res.length+'. Digite ou escolha a cidade para refinar.</div>':''):'<div class="dp-pickmore">Nenhum parceiro encontrado</div>'}
   q.oninput=function(){h.value='';open(true);show()};
   q.onfocus=function(){if(!h.value){open(true);show()}};
   tg.onclick=function(){var o=pan.hidden;if(o&&h.value){h.value='';q.value=''}open(o);if(o)show()};
-  cs.onchange=function(){show()};
+  cs.onchange=function(){show()};document.getElementById(id+'_k').onchange=function(){show()};
+  [].forEach.call(document.querySelectorAll('#'+id+'_s [data-pseg]'),function(b){b.onclick=function(){seg=b.dataset.pseg;[].forEach.call(document.querySelectorAll('#'+id+'_s [data-pseg]'),function(x){x.classList.toggle('on',x===b)});show()}});
+  if(autoOpen&&!h.value){open(true);show()}
   r.onclick=function(e){var b=e.target.closest('button');if(!b)return;h.value=b.dataset.id;var p=ps.find(function(x){return x.id===b.dataset.id});q.value=p.name+' · '+p.city;open(false);if(onPick)onPick(p)};}
 function statusTag(s){return '<span class="dp-st '+s+'">'+s+'</span>'}
 function totals(us){var c=us.filter(function(u){return u.status==='confirmado'});return{count:c.length,economy:c.reduce(function(a,u){return a+(u.economy>0?u.economy:0)},0)}}
@@ -655,7 +665,7 @@ route('descontometro',function(_,q){
       var dg=document.getElementById('dgv');
       if(dg&&anim&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){var target=Number(dg.dataset.v),t0=null;
         (function step(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/700),e=1-Math.pow(1-k,3);dg.textContent=money(Math.round(target*e));if(k<1)requestAnimationFrame(step)})(performance.now())}
-      bindPicker('dpp',ps,function(p){st.pid=p.id;st.pct=null;st.svc='';draw()});
+      bindPicker('dpp',ps,function(p){st.pid=p.id;st.pct=null;st.svc='';draw()},!st.pid&&!st.val);
       el=document.getElementById('dpv');el.oninput=function(){st.val=this.value;redraw('dpv')};
       if(el=document.getElementById('dsv'))el.onchange=function(){st.svc=this.value;draw()};
       if(el=document.getElementById('dpc'))el.oninput=function(){var n=Number(this.value.replace(',','.'));st.pct=this.value&&isFinite(n)?n:null;if(d&&d.max&&n>d.max)st.pct=null;redraw('dpc')};
@@ -688,7 +698,7 @@ route('usar',function(_,q){
         view.innerHTML=hero('usar benefício','Onde você','vai usar?','Escolha o parceiro para gerar seu código de desconto.')+
           '<div class="dp-sec">'+steps(1)+'<div class="dp-card dp-form">'+pickerHTML('uz',ps,'','Parceiro')+'</div>'+
           '<p class="dp-meta" style="text-align:center;margin-top:18px"><a class="dp-link" href="#/usei">Já usei e não gerei o código</a></p></div>';
-        bindPicker('uz',ps,function(x){st.pid=x.id;st.step=2;draw()});
+        bindPicker('uz',ps,function(x){st.pid=x.id;st.step=2;draw()},true);
         setTimeout(function(){var i=document.getElementById('uz_q');if(i)i.focus()},50);
         return;
       }
