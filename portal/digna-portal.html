@@ -6,19 +6,19 @@
   Para usar o backend real, defina API_BASE_URL (ver docs/PUBLICACAO_RD.md).
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Saira:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Saira:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <div id="digna-portal">
   <header class="dp-top">
-    <a href="#/" class="dp-logo" aria-label="Digna início">Digna<sup>®</sup></a>
+    <a href="#/" class="dp-logo" aria-label="Digna, início">Digna<sup>®</sup></a>
     <span class="dp-badge" id="dp-mode"></span>
   </header>
   <main id="dp-view" class="dp-view" aria-live="polite"></main>
   <nav class="dp-nav" id="dp-nav">
-    <a href="#/" data-r="home"><span>⌂</span>Início</a>
-    <a href="#/parceiros" data-r="parceiros"><span>⌕</span>Parceiros</a>
-    <a href="#/descontometro" data-r="descontometro"><span>%</span>Descontômetro</a>
-    <a href="#/usei" data-r="usei"><span>✓</span>Registrar uso</a>
+    <a href="#/" data-r="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>Início</a>
+    <a href="#/parceiros" data-r="parceiros"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>Parceiros</a>
+    <a href="#/descontometro" data-r="descontometro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>Simular</a>
+    <a href="#/usei" data-r="usei"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Registrar uso</a>
   </nav>
   <div id="dp-toast" class="dp-toast" role="status"></div>
 </div>
@@ -34,7 +34,7 @@
 #digna-portal *,#digna-portal *::before,#digna-portal *::after{box-sizing:border-box}
 #digna-portal.dp-wide{max-width:1100px}
 #digna-portal a{color:inherit;text-decoration:none}
-#digna-portal h1,#digna-portal h2,#digna-portal h3{font-family:'Montserrat',sans-serif;margin:0;line-height:1.05;letter-spacing:-.01em}
+#digna-portal h1,#digna-portal h2,#digna-portal h3{font-family:'Poppins',sans-serif;margin:0;line-height:1.05;letter-spacing:-.01em}
 #digna-portal p{margin:0}
 #digna-portal button,#digna-portal input,#digna-portal select,#digna-portal textarea{font:inherit;color:inherit}
 #digna-portal .dp-top{background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px 16px}
@@ -50,14 +50,12 @@
 #digna-portal .dp-pill{background:var(--lime);color:var(--navy);border-radius:999px;padding:2px 12px;font-weight:600;font-size:15px}
 #digna-portal .dp-dot{width:18px;height:18px;border-radius:50%;background:var(--sky)}
 #digna-portal .dp-bar{width:56px;height:18px;border-radius:999px;background:var(--sky)}
-#digna-portal .dp-outline{font-family:'Montserrat';font-weight:900;font-size:40px;color:transparent;-webkit-text-stroke:2px var(--lime);text-transform:uppercase;position:relative;z-index:1}
-#digna-portal .dp-solid{font-family:'Montserrat';font-weight:900;font-size:40px;color:var(--lime);text-transform:uppercase;position:relative;z-index:1}
 #digna-portal .dp-hero p{margin-top:12px;font-size:17px;position:relative;z-index:1;max-width:30ch}
 #digna-portal .dp-search{display:flex;gap:8px;margin-top:16px;position:relative;z-index:1}
 #digna-portal input,#digna-portal select,#digna-portal textarea{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;font-size:16px;min-height:48px}
 #digna-portal input:focus,#digna-portal select:focus,#digna-portal textarea:focus{outline:none;border-color:var(--primary)}
 #digna-portal label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px;color:var(--navy)}
-#digna-portal .dp-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:999px;padding:12px 20px;min-height:48px;font-family:'Montserrat';font-weight:800;font-size:15px;cursor:pointer;background:var(--lime);color:var(--navy);text-align:center}
+#digna-portal .dp-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:999px;padding:12px 20px;min-height:48px;font-family:'Poppins';font-weight:800;font-size:15px;cursor:pointer;background:var(--lime);color:var(--navy);text-align:center}
 #digna-portal .dp-btn.blue{background:var(--primary);color:#fff}
 #digna-portal .dp-btn.navy{background:var(--navy);color:#fff}
 #digna-portal .dp-btn.ghost{background:transparent;border:2px solid var(--navy);color:var(--navy)}
@@ -71,8 +69,8 @@
 #digna-portal .dp-card{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 1px 0 var(--line);border:1px solid var(--line)}
 #digna-portal .dp-list{display:grid;gap:12px}
 #digna-portal .dp-pcard{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:start}
-#digna-portal .dp-av{width:52px;height:52px;border-radius:16px;background:var(--royal);color:#fff;display:grid;place-items:center;font-family:'Montserrat';font-weight:900;font-size:18px}
-#digna-portal .dp-pname{font-family:'Montserrat';font-weight:800;font-size:17px;color:var(--navy)}
+#digna-portal .dp-av{width:52px;height:52px;border-radius:16px;background:var(--royal);color:#fff;display:grid;place-items:center;font-family:'Poppins';font-weight:900;font-size:18px}
+#digna-portal .dp-pname{font-family:'Poppins';font-weight:800;font-size:17px;color:var(--navy)}
 #digna-portal .dp-meta{color:var(--muted);font-size:14px}
 #digna-portal .dp-disc{display:inline-block;margin-top:6px;background:var(--lime);color:var(--navy);font-weight:700;border-radius:8px;padding:2px 10px;font-size:14px}
 #digna-portal .dp-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -80,10 +78,10 @@
 #digna-portal .dp-stat{border-radius:20px;padding:16px;color:#fff;background:var(--royal)}
 #digna-portal .dp-stat.lime{background:var(--lime);color:var(--navy)}
 #digna-portal .dp-stat.navy{background:var(--navy)}
-#digna-portal .dp-stat b{display:block;font-family:'Montserrat';font-weight:900;font-size:26px;line-height:1.1}
+#digna-portal .dp-stat b{display:block;font-family:'Poppins';font-weight:900;font-size:26px;line-height:1.1}
 #digna-portal .dp-stat span{font-size:13px;opacity:.9}
 #digna-portal .dp-result{background:var(--navy);color:#fff;border-radius:24px;padding:20px;margin-top:16px}
-#digna-portal .dp-result .big{font-family:'Montserrat';font-weight:900;font-size:40px;color:var(--lime);line-height:1}
+#digna-portal .dp-result .big{font-family:'Poppins';font-weight:900;font-size:40px;color:var(--lime);line-height:1}
 #digna-portal .dp-tbl{width:100%;border-collapse:collapse;font-size:14px}
 #digna-portal .dp-tbl th,#digna-portal .dp-tbl td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 #digna-portal .dp-tbl th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase}
@@ -120,6 +118,99 @@
 #digna-portal .dp-barrow{display:grid;grid-template-columns:110px 1fr 70px;gap:8px;align-items:center;font-size:13px}
 #digna-portal .dp-barrow i{display:block;height:14px;border-radius:7px;background:var(--primary)}
 @media (min-width:800px){#digna-portal.dp-wide .dp-list.cols{grid-template-columns:1fr 1fr}}
+
+/* ===== Revisão de design ===== */
+#digna-portal{--bg:#F4F6FC;--line:#E3E7F3;--muted:#5A6088;--radius:18px;--shadow:0 1px 2px rgba(29,26,102,.06),0 4px 14px rgba(29,26,102,.06)}
+#digna-portal h1,#digna-portal h2,#digna-portal h3{letter-spacing:-.02em}
+#digna-portal svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+#digna-portal .dp-top{position:sticky;top:0;z-index:40}
+#digna-portal .dp-hero{padding:24px 20px 28px}
+#digna-portal .dp-hero::after{right:-56px;top:-56px;width:120px;height:120px;border-radius:0 0 0 28px;opacity:.9}
+#digna-portal .dp-hero-p::after{display:none}
+#digna-portal .dp-title{font-family:'Poppins',sans-serif;font-weight:800;font-size:34px;line-height:1.05;color:#fff;position:relative;z-index:1;max-width:85%}
+#digna-portal .dp-title span{display:block;color:var(--lime)}
+#digna-portal .dp-title.sm{font-size:26px;line-height:1.15;max-width:100%}
+#digna-portal .dp-hero p{font-size:16px;opacity:.92;max-width:34ch}
+#digna-portal .dp-pill{font-family:'Poppins';font-weight:600;font-size:13px;padding:3px 12px}
+#digna-portal .dp-pill.alt{background:var(--sky);color:#fff}
+#digna-portal .dp-dot{width:14px;height:14px}#digna-portal .dp-bar{width:40px;height:14px}
+#digna-portal .dp-search input{border:0}
+#digna-portal .dp-sec{padding:20px 16px}
+#digna-portal .dp-sechead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
+#digna-portal .dp-sechead .dp-h{margin:0}
+#digna-portal .dp-h{font-size:20px}
+#digna-portal .dp-link{color:var(--primary);font-weight:600;font-size:14px}
+#digna-portal .dp-chip{border:1.5px solid var(--line);color:var(--navy);font-weight:600;padding:8px 14px;background:#fff}
+#digna-portal .dp-chip small{color:var(--muted);font-weight:500;margin-left:2px}
+#digna-portal .dp-chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+#digna-portal .dp-chips{flex-wrap:wrap;overflow:visible}
+/* cards de parceiro: card inteiro clicável, desconto em destaque à direita */
+#digna-portal .dp-list{gap:10px}
+#digna-portal .dp-pcard{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);transition:transform .12s,border-color .12s}
+#digna-portal .dp-pcard:hover{border-color:var(--primary)}
+#digna-portal .dp-pcard:active{transform:scale(.99)}
+#digna-portal .dp-av{width:44px;height:44px;border-radius:14px;font-size:15px;font-family:'Poppins';font-weight:700;background:#E8EEFF;color:var(--royal)}
+#digna-portal .dp-pbody{min-width:0}
+#digna-portal .dp-pname{font-family:'Poppins';font-weight:600;font-size:15px;line-height:1.25;color:var(--navy)}
+#digna-portal .dp-pcard .dp-meta{font-size:13px;margin-top:2px}
+#digna-portal .dp-loc{display:flex;align-items:center;gap:4px}
+#digna-portal .dp-loc svg{width:13px;height:13px}
+#digna-portal .dp-pdisc{text-align:center;background:var(--lime);color:var(--navy);border-radius:12px;padding:6px 8px;min-width:58px}
+#digna-portal .dp-pdisc b{display:block;font-family:'Poppins';font-weight:800;font-size:18px;line-height:1}
+#digna-portal .dp-pdisc span{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+#digna-portal .dp-pdisc.muted{background:#EEF0F7;color:var(--muted)}
+/* atalhos da home */
+#digna-portal .dp-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#digna-portal .dp-tile{border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:4px;min-height:120px}
+#digna-portal .dp-tile svg{width:26px;height:26px;margin-bottom:auto}
+#digna-portal .dp-tile b{font-family:'Poppins';font-weight:700;font-size:16px;line-height:1.2;margin-top:12px}
+#digna-portal .dp-tile span{font-size:13px;opacity:.85}
+#digna-portal .dp-tile.lime{background:var(--lime);color:var(--navy)}
+#digna-portal .dp-tile.navy{background:var(--royal);color:#fff}
+/* lista de parceiros: busca fixa e filtros recolhíveis */
+#digna-portal .dp-sticky{position:sticky;top:60px;z-index:30;background:var(--bg);padding:16px 16px 8px;border-bottom:1px solid var(--line)}
+#digna-portal .dp-pickrow{display:flex;gap:8px}
+#digna-portal .dp-pickrow input{flex:1}
+#digna-portal .dp-pickbtn{position:relative;width:48px;min-width:48px;height:48px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--navy);display:grid;place-items:center;cursor:pointer}
+#digna-portal .dp-pickbtn.on{background:var(--navy);border-color:var(--navy);color:#fff}
+#digna-portal .dp-pickbtn i{position:absolute;top:-6px;right:-6px;background:var(--lime);color:var(--navy);font-style:normal;font-size:11px;font-weight:800;border-radius:999px;min-width:18px;height:18px;display:grid;place-items:center}
+#digna-portal .dp-nosticky{position:static}
+#digna-portal .dp-filters{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-top:4px}
+#digna-portal .dp-filters label{margin-top:10px}
+/* seletor de parceiro com lista */
+#digna-portal .dp-pickpanel{margin-top:8px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:8px}
+#digna-portal .dp-pickpanel select{min-height:42px;padding:8px 12px;margin-bottom:6px}
+#digna-portal .dp-pickres{max-height:300px;overflow-y:auto;gap:2px;margin:0;overscroll-behavior:contain}
+#digna-portal .dp-pickres button{position:relative;border:0;border-radius:10px;padding:10px 64px 10px 10px}
+#digna-portal .dp-pickres button:hover,#digna-portal .dp-pickres button:focus{background:#EEF4FF;outline:none}
+#digna-portal .dp-pickres b{font-weight:600;font-size:14px}
+#digna-portal .dp-pickres em{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:800;font-size:13px;background:var(--lime);color:var(--navy);border-radius:8px;padding:2px 8px}
+#digna-portal .dp-pickmore{font-size:12px;color:var(--muted);padding:8px 10px}
+/* página do parceiro */
+#digna-portal .dp-back{margin:12px 16px;font-size:14px}
+#digna-portal .dp-bigdisc{display:flex;align-items:center;gap:12px;margin-top:16px;position:relative;z-index:1}
+#digna-portal .dp-bigdisc b{font-family:'Poppins';font-weight:800;font-size:48px;line-height:1;color:var(--lime)}
+#digna-portal .dp-bigdisc span{font-size:14px;line-height:1.3;opacity:.9}
+#digna-portal .dp-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;margin-top:-36px;position:relative;z-index:2}
+#digna-portal .dp-actions a{background:#fff;border-radius:16px;box-shadow:var(--shadow);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;font-size:12px;font-weight:600;color:var(--navy)}
+#digna-portal .dp-actions a svg{color:var(--primary);width:22px;height:22px}
+#digna-portal .dp-info{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin-top:14px;box-shadow:var(--shadow)}
+#digna-portal .dp-irow{display:flex;gap:12px;padding:14px;border-bottom:1px solid var(--line)}
+#digna-portal .dp-irow:last-child{border-bottom:0}
+#digna-portal .dp-irow svg{color:var(--primary);margin-top:2px}
+#digna-portal .dp-irow small{display:block;color:var(--muted);font-size:12px}
+#digna-portal .dp-irow a{display:block;color:var(--primary);font-weight:600}
+#digna-portal .dp-hero-p{padding-bottom:56px}
+/* formulários */
+#digna-portal .dp-form{box-shadow:var(--shadow);border-radius:var(--radius)}
+#digna-portal .dp-form label:first-child{margin-top:0}
+#digna-portal input,#digna-portal select,#digna-portal textarea{border-width:1.5px;border-radius:12px}
+#digna-portal .dp-btn{font-family:'Poppins';font-weight:700}
+#digna-portal .dp-btn svg{width:18px;height:18px}
+#digna-portal .dp-result{border-radius:var(--radius)}
+#digna-portal .dp-result .big{font-family:'Poppins';font-weight:800}
+#digna-portal .dp-nav a{font-size:11px}
+#digna-portal :focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 </style>
 
 <script>
@@ -280,66 +371,101 @@ function render(){
 document.getElementById('dp-mode').textContent=ENVIO_REAL?'Benefícios':'Demonstração';
 
 /* ================== COMPONENTES ================== */
+var ICON={
+  pin:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>',
+  ig:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
+  calc:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2"/></svg>',
+  check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  down:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+  filter:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>'
+};
+function cap(s){s=String(s||'');return s===s.toUpperCase()&&s.length>3?s.charAt(0)+s.slice(1).toLowerCase():s}
+/* Telefones: separa os vários números da planilha, completa o DDD e formata */
+function phones(raw){var out=[],ddd='';
+  String(raw||'').split(/[,|;\/]|\s{2,}/).forEach(function(part){var d=part.replace(/\D/g,'');if(!d)return;
+    if(/^0800/.test(d)){out.push({tel:d,label:d.replace(/^(0800)(\d{3})(\d{4})$/,'$1 $2 $3')});return}
+    if(d.length===10||d.length===11){ddd=d.slice(0,2);}else if((d.length===8||d.length===9)&&ddd){d=ddd+d}else if(d.length>11&&d.length<=12&&d[2]==='9'){d=d.slice(0,2)+d.slice(3);ddd=d.slice(0,2)}else return;
+    var lab=d.length===11?'('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7):'('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6);
+    if(!out.some(function(o){return o.tel===d}))out.push({tel:d,label:lab})});
+  return out}
+function igHandle(v){v=String(v||'').trim();var m=v.match(/instagram\.com\/([A-Za-z0-9_.]+)/i);if(m)return m[1];return /^@?[A-Za-z0-9_.]+$/.test(v)?v.replace(/^@/,''):''}
+function fullAddress(p){var a=p.address||'',parts=[a];if(p.district&&norm(a).indexOf(norm(p.district))<0)parts.push(p.district);parts.push([p.city,p.uf].filter(Boolean).join(' - '));return parts.filter(Boolean).join(', ')}
 function partnerCard(p){
-  return '<a class="dp-card dp-pcard" href="#/parceiro/'+p.id+'"><div class="dp-av">'+esc(initials(p.name))+'</div><div>'+
-   '<div class="dp-pname">'+esc(p.name)+'</div><div class="dp-meta">'+esc([p.category,p.area].filter(Boolean).join(' · '))+'</div>'+
-   '<div class="dp-meta">'+esc([p.district,p.city].filter(Boolean).join(', '))+'</div>'+
-   (p.discountText?'<span class="dp-disc">'+esc(p.discountText)+'</span>':'')+
-   '<div class="dp-row"><span class="dp-btn sm blue">Ver parceiro</span></div></div></a>';
+  return '<a class="dp-pcard" href="#/parceiro/'+p.id+'"><div class="dp-av" aria-hidden="true">'+esc(initials(p.name))+'</div>'+
+   '<div class="dp-pbody"><div class="dp-pname">'+esc(p.name)+'</div><div class="dp-meta">'+esc(p.category||cap(p.area))+'</div>'+
+   '<div class="dp-meta dp-loc">'+ICON.pin+esc([p.district,p.city].filter(Boolean).join(', '))+'</div></div>'+
+   (p.discountText?'<div class="dp-pdisc"><b>'+esc(p.discountText)+'</b><span>desconto</span></div>':'<div class="dp-pdisc muted"><span>consulte</span></div>')+'</a>';
 }
-/* Campo de busca de parceiro: a pessoa digita e escolhe na lista */
-function pickerHTML(id,ps,sel,label){var p=ps.find(function(x){return x.id===sel});
-  return '<label for="'+id+'_q">'+(label||'Parceiro')+'</label><div class="dp-pick"><input type="search" id="'+id+'_q" autocomplete="off" placeholder="Digite o nome, cidade ou categoria" value="'+esc(p?p.name+' · '+p.city:'')+'"><input type="hidden" id="'+id+'" value="'+esc(sel||'')+'"><div class="dp-pickres" id="'+id+'_r" role="listbox"></div></div>'}
-function bindPicker(id,ps,onPick){var q=document.getElementById(id+'_q'),r=document.getElementById(id+'_r'),h=document.getElementById(id);
-  function show(){var t=norm(q.value).split(/\s+/).filter(Boolean);
-    var res=ps.filter(function(p){var hay=norm([p.name,p.city,p.district,p.category,p.uf].join(' '));return t.every(function(w){return hay.indexOf(w)>=0})}).slice(0,8);
-    r.innerHTML=t.length?(res.length?res.map(function(p){return '<button type="button" data-id="'+p.id+'"><b>'+esc(p.name)+'</b><span>'+esc([p.category,p.district,p.city].filter(Boolean).join(' · '))+(p.discountText?' · '+esc(p.discountText):'')+'</span></button>'}).join(''):'<div class="dp-meta" style="padding:10px 12px">Nenhum parceiro encontrado</div>'):'';}
-  q.oninput=function(){h.value='';show()};q.onfocus=function(){if(!h.value)show()};
-  r.onclick=function(e){var b=e.target.closest('button');if(!b)return;h.value=b.dataset.id;var p=ps.find(function(x){return x.id===b.dataset.id});q.value=p.name+' · '+p.city;r.innerHTML='';if(onPick)onPick(p)};}
+/* Campo de parceiro: dá para digitar OU abrir a lista e escolher */
+function pickerHTML(id,ps,sel,label){var p=ps.find(function(x){return x.id===sel}),cities=uniq(ps.map(function(x){return x.city}));
+  return '<label for="'+id+'_q">'+(label||'Parceiro')+'</label><div class="dp-pick">'+
+    '<div class="dp-pickrow"><input type="search" id="'+id+'_q" autocomplete="off" placeholder="Digite ou escolha na lista" value="'+esc(p?p.name+' · '+p.city:'')+'" aria-controls="'+id+'_r">'+
+    '<button type="button" class="dp-pickbtn" id="'+id+'_t" aria-label="Abrir lista de parceiros" aria-expanded="false">'+ICON.down+'</button></div>'+
+    '<input type="hidden" id="'+id+'" value="'+esc(sel||'')+'">'+
+    '<div class="dp-pickpanel" id="'+id+'_p" hidden><select id="'+id+'_c" aria-label="Filtrar por cidade"><option value="">Todas as cidades</option>'+cities.map(function(c){return '<option>'+esc(c)+'</option>'}).join('')+'</select>'+
+    '<div class="dp-pickres" id="'+id+'_r" role="listbox"></div></div></div>'}
+function bindPicker(id,ps,onPick){var q=document.getElementById(id+'_q'),r=document.getElementById(id+'_r'),h=document.getElementById(id),pan=document.getElementById(id+'_p'),tg=document.getElementById(id+'_t'),cs=document.getElementById(id+'_c');
+  var sorted=ps.slice().sort(function(a,b){return a.name.localeCompare(b.name,'pt-BR')});
+  function open(o){pan.hidden=!o;tg.setAttribute('aria-expanded',o?'true':'false');tg.classList.toggle('on',o)}
+  function show(){var t=h.value?[]:norm(q.value).split(/\s+/).filter(Boolean);
+    var res=sorted.filter(function(p){if(cs.value&&p.city!==cs.value)return false;var hay=norm([p.name,p.city,p.district,p.category,p.uf].join(' '));return t.every(function(w){return hay.indexOf(w)>=0})});
+    var lim=res.slice(0,60);
+    r.innerHTML=res.length?lim.map(function(p){return '<button type="button" role="option" data-id="'+p.id+'"><b>'+esc(p.name)+'</b><span>'+esc([p.category,p.district,p.city].filter(Boolean).join(' · '))+'</span>'+(p.discountText?'<em>'+esc(p.discountText)+'</em>':'')+'</button>'}).join('')+(res.length>60?'<div class="dp-pickmore">Mostrando 60 de '+res.length+'. Digite ou escolha a cidade para refinar.</div>':''):'<div class="dp-pickmore">Nenhum parceiro encontrado</div>'}
+  q.oninput=function(){h.value='';open(true);show()};
+  q.onfocus=function(){if(!h.value){open(true);show()}};
+  tg.onclick=function(){var o=pan.hidden;if(o&&h.value){h.value='';q.value=''}open(o);if(o)show()};
+  cs.onchange=function(){show()};
+  r.onclick=function(e){var b=e.target.closest('button');if(!b)return;h.value=b.dataset.id;var p=ps.find(function(x){return x.id===b.dataset.id});q.value=p.name+' · '+p.city;open(false);if(onPick)onPick(p)};}
 function statusTag(s){return '<span class="dp-st '+s+'">'+s+'</span>'}
 function totals(us){var c=us.filter(function(u){return u.status==='confirmado'});return{count:c.length,economy:c.reduce(function(a,u){return a+(u.economy>0?u.economy:0)},0)}}
+function hero(pill,l1,l2,sub,extra){return '<section class="dp-hero">'+(pill?'<div class="dp-pills"><span class="dp-pill">'+pill+'</span><span class="dp-dot"></span><span class="dp-bar"></span></div>':'')+
+  '<h1 class="dp-title">'+l1+(l2?'<span>'+l2+'</span>':'')+'</h1>'+(sub?'<p>'+sub+'</p>':'')+(extra||'')+'</section>'}
 
 /* ================== TELAS DO CLIENTE ================== */
 route('home',function(){
   return api('partners.public').then(function(ps){
-    var s=session(),cats=uniq(ps.map(function(p){return p.category})),cities=uniq(ps.map(function(p){return p.city}));
-    var hl=ps.filter(function(p){return norm(p.highlight)==='sim'}).slice(0,3);
-    var html='<section class="dp-hero"><div class="dp-pills"><span class="dp-pill">mais benefícios</span><span class="dp-dot"></span><span class="dp-bar"></span></div>'+
-      '<div class="dp-outline">Economize</div><div class="dp-solid">com Digna</div>'+
-      '<p>Descontos em clínicas, laboratórios e parceiros perto de você.</p>'+
-      '<form class="dp-search" id="hs"><input name="q" placeholder="Buscar parceiro" aria-label="Buscar parceiro"><button class="dp-btn">Buscar</button></form></section>';
-    if(s&&s.role==='cliente'){
-      html+='<div id="dp-me" class="dp-sec"><div class="dp-loading">Carregando sua economia…</div></div>';
-    }
-    html+='<div class="dp-sec"><label for="hc">Sua cidade</label><select id="hc"><option value="">Todas as cidades</option>'+cities.map(function(c){return '<option>'+esc(c)+'</option>'}).join('')+'</select>'+
-      '<h2 class="dp-h" style="margin-top:20px">Categorias</h2><div class="dp-chips">'+cats.map(function(c){return '<a class="dp-chip" href="#/parceiros?category='+encodeURIComponent(c)+'">'+esc(c)+'</a>'}).join('')+'</div></div>'+
-      '<div class="dp-band"><h2>Quanto você economiza?</h2><p style="margin:6px 0 12px;color:var(--navy)">Simule o desconto antes de ir ao parceiro.</p><a class="dp-btn navy" href="#/descontometro">Abrir descontômetro</a></div>';
-    if(hl.length)html+='<div class="dp-sec"><h2 class="dp-h">Parceiros em destaque</h2><div class="dp-note dp-warn" style="margin:0 0 12px">Seção provisória: o significado da coluna “Destaque” ainda precisa ser confirmado.</div><div class="dp-list">'+hl.map(partnerCard).join('')+'</div></div>';
-    html+='<div class="dp-sec"><a class="dp-btn ghost full" href="#/usei">Usei um benefício</a></div>';
+    var cities=uniq(ps.map(function(p){return p.city}));
+    var count={};ps.forEach(function(p){if(p.category)count[p.category]=(count[p.category]||0)+1});
+    var topCats=Object.keys(count).sort(function(a,b){return count[b]-count[a]}).slice(0,8);
+    var hl=ps.filter(function(p){return norm(p.highlight)==='sim'}).slice(0,4);   // significado de "Destaque" a confirmar com Parcerias
+    var html=hero('mais benefícios','Economize','com a Digna','Descontos em '+ps.length+' parceiros de saúde, comércio e serviços.',
+      '<form class="dp-search" id="hs" role="search"><input name="q" type="search" placeholder="Nome ou categoria" aria-label="Buscar parceiro"><button class="dp-btn" aria-label="Buscar">Buscar</button></form>');
+    html+='<div class="dp-sec"><div class="dp-sechead"><h2 class="dp-h">Perto de você</h2></div><select id="hc" aria-label="Escolha sua cidade"><option value="">Escolha sua cidade</option>'+cities.map(function(c){return '<option>'+esc(c)+'</option>'}).join('')+'</select>'+
+      '<div class="dp-sechead" style="margin-top:24px"><h2 class="dp-h">Categorias</h2><a href="#/parceiros" class="dp-link">Ver todas</a></div><div class="dp-chips">'+topCats.map(function(c){return '<a class="dp-chip" href="#/parceiros?category='+encodeURIComponent(c)+'">'+esc(c)+' <small>'+count[c]+'</small></a>'}).join('')+'</div></div>';
+    html+='<div class="dp-sec" style="padding-top:0"><div class="dp-duo"><a class="dp-tile lime" href="#/descontometro">'+ICON.calc+'<b>Simular desconto</b><span>Veja quanto vai economizar</span></a><a class="dp-tile navy" href="#/usei">'+ICON.check+'<b>Registrar uso</b><span>Conte onde usou seu benefício</span></a></div></div>';
+    if(hl.length)html+='<div class="dp-sec" style="padding-top:0"><div class="dp-sechead"><h2 class="dp-h">Em destaque</h2></div><div class="dp-list">'+hl.map(partnerCard).join('')+'</div></div>';
     view.innerHTML=html;
     document.getElementById('hs').onsubmit=function(e){e.preventDefault();go('/parceiros?q='+encodeURIComponent(this.q.value))};
     document.getElementById('hc').onchange=function(){if(this.value)go('/parceiros?city='+encodeURIComponent(this.value))};
-    if(s&&s.role==='cliente')api('me').then(function(d){var t=totals(d.usages);
-      document.getElementById('dp-me').innerHTML='<h2 class="dp-h">Olá, '+esc(d.client.name.split(' ')[0])+'</h2>'+(t.count?'<div class="dp-grid2"><div class="dp-stat lime"><b>'+money(t.economy)+'</b><span>economia confirmada</span></div><div class="dp-stat navy"><b>'+t.count+'</b><span>utilizações confirmadas</span></div></div>':'<div class="dp-card">Você ainda não tem utilizações confirmadas. Conheça os parceiros e comece a economizar.</div>')});
   });
 });
 function uniq(a){return a.filter(Boolean).filter(function(v,i,s){return s.indexOf(v)===i}).sort(function(a,b){return a.localeCompare(b,'pt-BR')})}
 
 route('parceiros',function(_,q){
   return api('partners.public').then(function(ps){
-    var f={q:q.q||'',uf:q.uf||'',city:q.city||'',district:q.district||'',area:q.area||'',category:q.category||''};
-    var keys=[['uf','Estado'],['city','Cidade'],['district','Bairro'],['area','Área'],['category','Categoria']];
-    function match(p,skip){return keys.every(function(k){return k[0]===skip||!f[k[0]]||p[k[0]]===f[k[0]]})&&(!f.q||norm(f.q).split(/\s+/).every(function(w){return norm(p.name+' '+p.category).indexOf(w)>=0}))}
+    var f={q:q.q||'',uf:q.uf||'',city:q.city||'',district:q.district||'',area:q.area||'',category:q.category||'',open:false};
+    var keys=[['city','Cidade'],['category','Categoria'],['district','Bairro'],['area','Área'],['uf','Estado']];
+    function match(p,skip){return keys.every(function(k){return k[0]===skip||!f[k[0]]||p[k[0]]===f[k[0]]})&&(!f.q||norm(f.q).split(/\s+/).every(function(w){return norm(p.name+' '+p.category+' '+p.city).indexOf(w)>=0}))}
+    function active(){return keys.filter(function(k){return f[k[0]]})}
     function draw(){
-      var res=ps.filter(function(p){return match(p)});var shown=res.slice(0,f.lim||30);
-      view.innerHTML='<div class="dp-sec"><h1 class="dp-h" style="font-size:28px">Parceiros</h1><input id="fq" placeholder="Buscar por nome ou categoria" value="'+esc(f.q)+'" aria-label="Buscar por nome">'+
-        '<div class="dp-grid2" style="margin-top:4px">'+keys.map(function(k){
-          var opts=uniq(ps.filter(function(p){return match(p,k[0])}).map(function(p){return p[k[0]]}));  // só opções compatíveis
-          return '<div><label for="f_'+k[0]+'">'+k[1]+'</label><select id="f_'+k[0]+'" data-k="'+k[0]+'"><option value="">Todos</option>'+opts.map(function(o){return '<option'+(o===f[k[0]]?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select></div>'}).join('')+
-        '</div><p class="dp-meta" style="margin:14px 0 8px">'+res.length+' parceiro(s)</p><div class="dp-list">'+(res.length?shown.map(partnerCard).join('')+(res.length>shown.length?'<button class="dp-btn ghost full" id="fmore">Ver mais parceiros</button>':''):'<div class="dp-empty">Nenhum parceiro encontrado com esses filtros.<br><button class="dp-btn sm ghost" id="fclr" style="margin-top:12px">Limpar filtros</button></div>')+'</div></div>';
-      var inp=document.getElementById('fq');inp.oninput=function(){f.q=this.value;f.lim=30;var pos=this.selectionStart;draw();var n=document.getElementById('fq');n.focus();n.setSelectionRange(pos,pos)};
+      var res=ps.filter(function(p){return match(p)});var shown=res.slice(0,f.lim||30),act=active();
+      view.innerHTML='<div class="dp-sticky'+(f.open?' dp-nosticky':'')+'"><h1 class="dp-h" style="font-size:26px;margin-bottom:10px">Parceiros</h1>'+
+        '<div class="dp-pickrow"><input id="fq" type="search" placeholder="Nome, categoria ou cidade" value="'+esc(f.q)+'" aria-label="Buscar parceiros">'+
+        '<button type="button" class="dp-pickbtn'+(f.open||act.length?' on':'')+'" id="ftg" aria-expanded="'+f.open+'" aria-label="Filtros">'+ICON.filter+(act.length?'<i>'+act.length+'</i>':'')+'</button></div>'+
+        (f.open?'<div class="dp-filters">'+keys.map(function(k){
+          var opts=uniq(ps.filter(function(p){return match(p,k[0])}).map(function(p){return p[k[0]]}));
+          return '<div><label for="f_'+k[0]+'">'+k[1]+'</label><select id="f_'+k[0]+'" data-k="'+k[0]+'"><option value="">Todos</option>'+opts.map(function(o){return '<option'+(o===f[k[0]]?' selected':'')+'>'+esc(k[0]==='area'?cap(o):o)+'</option>'}).join('')+'</select></div>'}).join('')+'</div>':'')+
+        (act.length?'<div class="dp-chips" style="margin-top:10px">'+act.map(function(k){return '<button class="dp-chip on" data-rm="'+k[0]+'">'+esc(k[0]==='area'?cap(f[k[0]]):f[k[0]])+' ✕</button>'}).join('')+'<button class="dp-chip" id="fclr2">Limpar</button></div>':'')+'</div>'+
+        '<div class="dp-sec" style="padding-top:8px"><p class="dp-meta" style="margin:0 0 10px">'+res.length+' parceiro'+(res.length===1?'':'s')+'</p><div class="dp-list">'+(res.length?shown.map(partnerCard).join('')+(res.length>shown.length?'<button class="dp-btn ghost full" id="fmore">Ver mais ('+(res.length-shown.length)+')</button>':''):'<div class="dp-empty"><b>Nenhum parceiro encontrado</b><br>Tente outro nome ou limpe os filtros.<br><button class="dp-btn sm ghost" id="fclr" style="margin-top:12px">Limpar filtros</button></div>')+'</div></div>';
+      var inp=document.getElementById('fq');inp.oninput=function(){f.q=this.value;f.lim=30;var pos=this.selectionStart;draw();var n=document.getElementById('fq');n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}};
+      document.getElementById('ftg').onclick=function(){f.open=!f.open;draw()};
       [].forEach.call(view.querySelectorAll('select[data-k]'),function(s){s.onchange=function(){f[s.dataset.k]=s.value;f.lim=30;draw()}});
-      var mo=document.getElementById('fmore');if(mo)mo.onclick=function(){f.lim=(f.lim||30)+30;draw()};var c=document.getElementById('fclr');if(c)c.onclick=function(){Object.keys(f).forEach(function(k){f[k]=''});draw()};
+      [].forEach.call(view.querySelectorAll('[data-rm]'),function(b){b.onclick=function(){f[b.dataset.rm]='';draw()}});
+      function clr(){keys.forEach(function(k){f[k[0]]=''});f.q='';draw()}
+      var mo=document.getElementById('fmore');if(mo)mo.onclick=function(){f.lim=(f.lim||30)+30;draw()};
+      ['fclr','fclr2'].forEach(function(i){var c=document.getElementById(i);if(c)c.onclick=clr});
     }
     draw();
   });
@@ -349,21 +475,27 @@ route('parceiro',function(args){
   return api('partners.public').then(function(ps){
     var p=ps.find(function(x){return x.id===args[0]});
     if(!p){view.innerHTML='<div class="dp-empty">Parceiro não encontrado ou inativo.</div>';return}
-    var addr=[p.address,p.district,p.city,p.uf].filter(Boolean).join(', '),tel=String(p.phone||'').replace(/\D/g,''),ig=String(p.instagram||'').replace(/^@|https?:\/\/(www\.)?instagram\.com\//g,'').replace(/\/$/,'');
-    view.innerHTML='<a class="dp-back" href="#/parceiros">← Parceiros</a><section class="dp-hero" style="margin-top:12px"><div class="dp-pills"><span class="dp-pill">'+esc(p.category||'Parceiro')+'</span>'+(p.area?'<span class="dp-pill" style="background:var(--sky);color:#fff">'+esc(p.area)+'</span>':'')+'</div>'+
-      '<h1 style="font-size:30px;position:relative;z-index:1">'+esc(p.name)+'</h1>'+(p.discountText?'<div class="dp-solid" style="font-size:34px;margin-top:10px">'+esc(p.discountText)+'</div><p style="margin-top:4px">de desconto para clientes Digna</p>':'<p>Consulte o parceiro sobre as condições.</p>')+'</section>'+
-      '<div class="dp-sec dp-list">'+
-      (addr?'<div class="dp-card"><div class="dp-meta">Endereço</div><div style="font-weight:600">'+esc(addr)+'</div></div>':'')+
-      (p.phone?'<div class="dp-card"><div class="dp-meta">Telefone</div><div style="font-weight:600">'+esc(p.phone)+'</div></div>':'')+
-      (p.services&&p.services.length?'<div class="dp-card"><div class="dp-meta">Condições por serviço</div>'+p.services.map(function(s){return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>'+esc(s.name)+'</span><b>'+s.pct+'%</b></div>'}).join('')+'</div>':'')+
-      (p.notes?'<div class="dp-card"><div class="dp-meta">Condições adicionais</div>'+esc(p.notes)+'</div>':'')+
-      '<div class="dp-grid2">'+
-      (addr?'<a class="dp-btn navy" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(addr)+'">Abrir no mapa</a>':'')+
-      (tel?'<a class="dp-btn navy" href="tel:'+tel+'">Ligar</a>':'')+
-      (ig?'<a class="dp-btn navy" target="_blank" rel="noopener" href="https://instagram.com/'+encodeURIComponent(ig)+'">Ver Instagram</a>':'')+
-      (p.whatsappConfirmed&&tel?'<a class="dp-btn navy" target="_blank" rel="noopener" href="https://wa.me/55'+tel+'">WhatsApp</a>':'')+
-      '<a class="dp-btn" href="#/descontometro?p='+p.id+'">Calcular desconto</a></div>'+
-      '<a class="dp-btn blue full" style="margin-top:12px" href="#/usei?p='+p.id+'">Usei este benefício</a></div>';
+    var addr=fullAddress(p),tels=phones(p.phone),ig=igHandle(p.instagram);
+    var unidades=ps.filter(function(x){return x.id!==p.id&&norm(x.name)===norm(p.name)});
+    view.innerHTML='<a class="dp-back" href="#/parceiros">← Parceiros</a><section class="dp-hero dp-hero-p"><div class="dp-pills"><span class="dp-pill">'+esc(p.category||'Parceiro')+'</span>'+(p.area?'<span class="dp-pill alt">'+esc(cap(p.area))+'</span>':'')+'</div>'+
+      '<h1 class="dp-title sm">'+esc(p.name)+'</h1>'+
+      (p.discountText?'<div class="dp-bigdisc"><b>'+esc(p.discountText)+'</b><span>de desconto<br>para clientes Digna</span></div>':'<p>Consulte o parceiro sobre as condições.</p>')+'</section>'+
+      '<div class="dp-sec"><div class="dp-actions">'+
+      (tels[0]?'<a href="tel:'+tels[0].tel+'">'+ICON.phone+'<span>Ligar</span></a>':'')+
+      (addr?'<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(addr)+'">'+ICON.pin+'<span>Mapa</span></a>':'')+
+      (ig?'<a target="_blank" rel="noopener" href="https://instagram.com/'+encodeURIComponent(ig)+'">'+ICON.ig+'<span>Instagram</span></a>':'')+
+      '<a href="#/descontometro?p='+p.id+'">'+ICON.calc+'<span>Simular</span></a></div>'+
+      '<div class="dp-info">'+
+      (addr?'<div class="dp-irow">'+ICON.pin+'<div><small>Endereço</small>'+esc(addr)+'</div></div>':'')+
+      (tels.length?'<div class="dp-irow">'+ICON.phone+'<div><small>Telefone'+(tels.length>1?'s':'')+'</small>'+tels.map(function(t){return '<a href="tel:'+t.tel+'">'+esc(t.label)+'</a>'}).join('')+'</div></div>':'')+
+      (ig?'<div class="dp-irow">'+ICON.ig+'<div><small>Instagram</small><a target="_blank" rel="noopener" href="https://instagram.com/'+encodeURIComponent(ig)+'">@'+esc(ig)+'</a></div></div>':'')+
+      '</div>'+
+      (p.services&&p.services.length?'<div class="dp-card" style="margin-top:12px"><div class="dp-meta">Condições por serviço</div>'+p.services.map(function(s){return '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span>'+esc(s.name)+'</span><b>'+s.pct+'%</b></div>'}).join('')+'</div>':'')+
+      (p.notes?'<div class="dp-card" style="margin-top:12px"><div class="dp-meta">Condições adicionais</div>'+esc(p.notes)+'</div>':'')+
+      '<p class="dp-meta" style="margin:16px 2px">Apresente sua carteirinha Digna no atendimento para receber o desconto.</p>'+
+      '<a class="dp-btn full" href="#/usei?p='+p.id+'">'+ICON.check+'Já usei este benefício</a>'+
+      (unidades.length?'<h2 class="dp-h" style="margin-top:28px;font-size:18px">Outras unidades</h2><div class="dp-list">'+unidades.slice(0,6).map(partnerCard).join('')+'</div>':'')+
+      '</div>';
   });
 });
 
@@ -387,12 +519,13 @@ route('descontometro',function(_,q){
         else{st.pct=null;info='<div class="dp-note dp-warn">Este parceiro não tem um percentual calculável cadastrado. Consulte o parceiro.</div>'}
       }
       var cents=toCents(st.val),ok=p&&st.pct!=null&&cents>0&&st.pct>0&&st.pct<=100,eco=ok?Math.round(cents*st.pct/100):0;
-      view.innerHTML='<section class="dp-hero"><div class="dp-outline" style="font-size:34px">Descon</div><div class="dp-solid" style="font-size:34px">tômetro</div><p>Simule quanto você economiza com o Digna.</p></section><div class="dp-sec">'+
+      view.innerHTML=hero('descontômetro','Quanto você','vai economizar?','Escolha o parceiro, informe o valor e veja o desconto.')+'<div class="dp-sec"><div class="dp-card dp-form">'+
         pickerHTML('dpp',ps,st.pid)+info+pctSel+
-        '<label for="dpv">Valor original (R$)</label><input id="dpv" inputmode="decimal" placeholder="Ex.: 200,00" value="'+esc(st.val)+'">'+
+        '<label for="dpv">Valor original (R$)</label><input id="dpv" inputmode="decimal" placeholder="Ex.: 200,00" value="'+esc(st.val)+'"></div>'+
         (ok?'<div class="dp-result"><div class="dp-meta" style="color:#B9C3F5">Economia estimada</div><div class="big">'+money(eco)+'</div>'+
           '<table class="dp-tbl" style="color:#fff;margin-top:14px"><tr><td>Valor original</td><td style="text-align:right">'+money(cents)+'</td></tr><tr><td>Desconto aplicável</td><td style="text-align:right">'+String(st.pct).replace('.',',')+'%</td></tr><tr><td><b>Valor estimado com Digna</b></td><td style="text-align:right"><b>'+money(cents-eco)+'</b></td></tr></table>'+
-          '<p style="font-size:12px;margin-top:10px;opacity:.8">Simulação ilustrativa. Não gera registro de utilização nem altera sua economia acumulada.</p></div>'
+          '<p style="font-size:12px;margin-top:10px;opacity:.8">Simulação ilustrativa. O valor final depende do parceiro.</p></div>'+
+          '<a class="dp-btn ghost full" style="margin-top:12px" href="#/usei?p='+st.pid+'">Já usei, quero registrar</a>'
           :(st.val&&!(cents>0)?'<div class="dp-note dp-err">Informe um valor válido maior que zero.</div>':''))+'</div>';
       var el;
       bindPicker('dpp',ps,function(p){st.pid=p.id;st.pct=null;st.svc='';draw()});
@@ -409,8 +542,8 @@ route('descontometro',function(_,q){
 route('usei',function(_,q){
   return api('partners.public').then(function(ps){
     var idem=uid('uso'),hoje=new Date().toISOString().slice(0,10);
-    view.innerHTML='<section class="dp-hero"><div class="dp-pills"><span class="dp-pill">conta pra gente</span><span class="dp-dot"></span></div><div class="dp-outline" style="font-size:32px">Usei meu</div><div class="dp-solid" style="font-size:32px">benefício</div><p>Registre onde você usou o desconto Digna. Leva menos de um minuto.</p></section>'+
-      '<div class="dp-sec"><form id="uf" class="dp-card" novalidate>'+
+    view.innerHTML=hero('conta pra gente','Usei meu','benefício','Registre onde usou o desconto Digna. Leva menos de um minuto.')+
+      '<div class="dp-sec"><form id="uf" class="dp-card dp-form" novalidate>'+
       pickerHTML('up',ps,q.p||'','Onde você usou')+'<div id="upinfo"></div>'+
       '<label for="uitem">Qual serviço ou produto?</label><input id="uitem" list="uitems" maxlength="120" placeholder="Ex.: consulta, exame de sangue, óculos" required><datalist id="uitems"></datalist>'+
       '<label for="udata">Quando?</label><input type="date" id="udata" value="'+hoje+'" max="'+hoje+'" required>'+
@@ -450,7 +583,7 @@ route('usei',function(_,q){
         item:g('uitem'),date:g('udata'),orig:o,paid:v,economy:(o!=null&&v!=null)?o-v:null,name:g('unome'),cpf:g('ucpf').replace(/\D/g,''),email:normEmail(g('umail')),whatsapp:zap,aceiteComunicacao:document.getElementById('ucom').checked};
       var btn=document.getElementById('ubtn');btn.disabled=true;btn.textContent='Enviando…';
       api('usage.public',uso).then(function(){
-        view.innerHTML='<section class="dp-hero"><div class="dp-solid" style="font-size:32px">Uso registrado!</div><p>Obrigado por contar pra gente. Isso ajuda a Digna a fortalecer a rede de parceiros.</p></section><div class="dp-sec"><a class="dp-btn full" href="#/parceiros">Ver outros parceiros</a></div>';
+        view.innerHTML=hero('','Uso','registrado!','Obrigado por contar pra gente. Isso ajuda a Digna a fortalecer a rede de parceiros.')+'<div class="dp-sec"><a class="dp-btn full" href="#/parceiros">Ver outros parceiros</a></div>';
       }).catch(function(err){btn.disabled=false;btn.textContent='Registrar uso';toast(err.message)});
     };
   });
