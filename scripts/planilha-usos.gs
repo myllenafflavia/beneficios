@@ -5,12 +5,12 @@
  * Como instalar:
  * 1. Crie uma planilha no Google Sheets chamada "Usos Portal Digna".
  * 2. Menu Extensões > Apps Script. Apague o que estiver lá e cole este arquivo inteiro.
- * 3. Troque CHAVE abaixo por uma senha sua (a mesma vai na Vercel como USOS_PLANILHA_CHAVE).
+ * 3. Sem senha: deixe CHAVE vazia (como está).
  * 4. Clique em Implantar > Nova implantação > Tipo: App da Web.
  *    Executar como: Eu. Quem pode acessar: Qualquer pessoa. Clique em Implantar e autorize.
- * 5. Copie a URL do App da Web e cadastre na Vercel como USOS_PLANILHA_URL. Faça um Redeploy.
+ * 5. Copie a URL do App da Web e cole em PLANILHA_USOS_URL no topo do script do portal.
  */
-var CHAVE = 'TROQUE-POR-UMA-SENHA';
+var CHAVE = '';
 var COLUNAS = [
   ['registradoEm', 'Registrado em'], ['data', 'Data do uso'], ['tipo', 'Tipo'], ['codigo', 'Código'], ['parceiro', 'Parceiro'], ['cidade', 'Cidade/UF'],
   ['bairro', 'Bairro'], ['endereco', 'Endereço'], ['categoria', 'Categoria'], ['area', 'Área'],
@@ -21,7 +21,7 @@ var COLUNAS = [
 
 function doPost(e) {
   var d = JSON.parse(e.postData.contents);
-  if (d.chave !== CHAVE) return ContentService.createTextOutput('negado');
+  if (CHAVE && d.chave !== CHAVE) return ContentService.createTextOutput('negado');
   var aba = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
   if (aba.getLastRow() === 0) aba.appendRow(COLUNAS.map(function (c) { return c[1]; }));
   var lock = LockService.getScriptLock(); lock.waitLock(10000);

@@ -17,7 +17,7 @@ Tudo roda em uma Landing Page do RD Station. Não há servidor, banco de dados n
 |---|---|
 | `RD_TOKEN_PUBLICO` | RD Station Marketing, Configurações, Integrações, Tokens: **token público** (pode ficar na página; só cria conversões) |
 | `PLANILHA_USOS_URL` | Endereço do App da Web gerado ao instalar `scripts/planilha-usos.gs` |
-| `PLANILHA_CHAVE` | A mesma `CHAVE` escrita no script da planilha |
+| `PLANILHA_CHAVE` | Opcional. Vazia por padrão (planilha sem senha) |
 
 Enquanto o token e a planilha não forem preenchidos, o portal não gera código e avisa que o registro não está configurado (não finge que registrou).
 
