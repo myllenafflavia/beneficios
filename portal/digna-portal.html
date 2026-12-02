@@ -314,6 +314,32 @@
 #digna-portal .dp-psegs .dp-segtab{padding:6px 12px;font-size:13px}
 #digna-portal .dp-pgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
 #digna-portal .dp-pgrid select{margin:0;padding:8px 10px;font-size:15px}
+
+/* ===== Página do parceiro em largura completa no computador ===== */
+#digna-portal.dp-full .dp-sec-p{padding-bottom:100px}
+@media (min-width:900px){
+  #digna-portal.dp-full{max-width:none;width:100%}
+  #digna-portal.dp-full .dp-top{padding:16px clamp(24px,6vw,96px)}
+  #digna-portal.dp-full .dp-back{margin:20px clamp(24px,6vw,96px) 8px;font-size:16px}
+  #digna-portal.dp-full .dp-hero-p{padding:40px clamp(24px,6vw,96px) 84px}
+  #digna-portal.dp-full .dp-hero-p::after{display:block;right:0;top:0;width:clamp(120px,14vw,240px);height:clamp(120px,14vw,240px);border-radius:0 0 0 48px}
+  #digna-portal.dp-full .dp-title.sm{font-size:44px;max-width:70%}
+  #digna-portal.dp-full .dp-av.big{width:96px;height:96px;border-radius:24px;font-size:30px}
+  #digna-portal.dp-full .dp-phead{gap:24px}
+  #digna-portal.dp-full .dp-bigdisc b{font-size:84px}
+  #digna-portal.dp-full .dp-bigdisc span{font-size:18px}
+  #digna-portal.dp-full .dp-bigdisc{margin-top:24px}
+  #digna-portal.dp-full .dp-sec-p{padding:0 clamp(24px,6vw,96px) 120px}
+  #digna-portal.dp-full .dp-pgrid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:start}
+  #digna-portal.dp-full .dp-actions{grid-template-columns:repeat(4,1fr);margin-top:-44px}
+  #digna-portal.dp-full .dp-actions a{padding:18px 8px;font-size:14px}
+  #digna-portal.dp-full .dp-pcol-b{padding-top:24px}
+  #digna-portal.dp-full .dp-irow{padding:18px}
+  #digna-portal.dp-full .dp-cta{position:static;transform:none;max-width:none;width:auto;padding:0;background:none;margin:0 0 4px}
+  #digna-portal.dp-full .dp-cta .dp-btn{max-width:none;margin:0}
+  #digna-portal.dp-full .dp-pcol-b .dp-list{grid-template-columns:1fr 1fr}
+  #digna-portal.dp-full .dp-nav{max-width:720px}
+}
 </style>
 
 <script>
@@ -404,6 +430,7 @@ function render(){
   (h.split('?')[1]||'').split('&').forEach(function(kv){if(kv){var a=kv.split('=');q[decodeURIComponent(a[0])]=decodeURIComponent(a[1]||'')}});
   var name=parts[0]||'home';var fn=routes[name]||routes.home;
   root.classList.toggle('dp-wide',name==='admin');
+  root.classList.toggle('dp-full',name==='parceiro');
   document.getElementById('dp-nav').style.display=name==='admin'?'none':'';
   [].forEach.call(document.querySelectorAll('#dp-nav a'),function(a){a.classList.toggle('on',a.dataset.r===name||(name==='parceiro'&&a.dataset.r==='parceiros')||(name==='usei'&&a.dataset.r==='usar'))});
   view.innerHTML='<div class="dp-loading">Carregando…</div>';
@@ -541,7 +568,7 @@ route('parceiro',function(args){
     view.innerHTML='<a class="dp-back" href="#/parceiros">← Parceiros</a><section class="dp-hero dp-hero-p"><div class="dp-pills"><span class="dp-pill">'+esc(p.category||'Parceiro')+'</span>'+(p.area?'<span class="dp-pill alt">'+esc(cap(p.area))+'</span>':'')+'</div>'+
       '<div class="dp-phead">'+avatar(p,true)+'<h1 class="dp-title sm">'+esc(p.name)+'</h1></div>'+
       (p.discountText?'<div class="dp-bigdisc"><b>'+esc(p.discountText)+'</b><span>de desconto<br>para clientes Digna</span></div>':'<p>Consulte o parceiro sobre as condições.</p>')+'</section>'+
-      '<div class="dp-sec"><div class="dp-actions">'+
+      '<div class="dp-sec dp-sec-p"><div class="dp-pgrid2"><div class="dp-pcol-a"><div class="dp-actions">'+
       (tels[0]?'<a href="tel:'+tels[0].tel+'">'+ICON.phone+'<span>Ligar</span></a>':'')+
       (addr?'<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(addr)+'">'+ICON.pin+'<span>Mapa</span></a>':'')+
       (ig?'<a target="_blank" rel="noopener" href="https://instagram.com/'+encodeURIComponent(ig)+'">'+ICON.ig+'<span>Instagram</span></a>':'')+
@@ -550,13 +577,13 @@ route('parceiro',function(args){
       (addr?'<div class="dp-irow">'+ICON.pin+'<div><small>Endereço</small>'+esc(addr)+'</div></div>':'')+
       (tels.length?'<div class="dp-irow">'+ICON.phone+'<div><small>Telefone'+(tels.length>1?'s':'')+'</small>'+tels.map(function(t){return '<a href="tel:'+t.tel+'">'+esc(t.label)+'</a>'}).join('')+'</div></div>':'')+
       (ig?'<div class="dp-irow">'+ICON.ig+'<div><small>Instagram</small><a target="_blank" rel="noopener" href="https://instagram.com/'+encodeURIComponent(ig)+'">@'+esc(ig)+'</a></div></div>':'')+
-      '</div>'+
+      '</div></div><div class="dp-pcol-b"><div class="dp-cta"><a class="dp-btn full" href="#/usar?p='+p.id+'">Usar benefício aqui</a></div>'+
       (p.services&&p.services.length?'<div class="dp-card" style="margin-top:12px"><div class="dp-meta">Condições por serviço</div>'+p.services.map(function(s){return '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span>'+esc(s.name)+'</span><b>'+s.pct+'%</b></div>'}).join('')+'</div>':'')+
       (p.notes?'<div class="dp-card" style="margin-top:12px"><div class="dp-meta">Condições adicionais</div>'+esc(p.notes)+'</div>':'')+
       '<p class="dp-meta" style="margin:16px 2px">Na hora de pagar, gere seu código Digna e mostre ao atendente.</p>'+
       '<p class="dp-meta" style="text-align:center;margin-top:4px"><a class="dp-link" href="#/usei?p='+p.id+'">Já usei e não gerei o código</a></p>'+
       (unidades.length?'<h2 class="dp-h" style="margin-top:28px;font-size:18px">Outras unidades</h2><div class="dp-list">'+unidades.slice(0,6).map(partnerCard).join('')+'</div>':'')+
-      '</div><div class="dp-cta"><a class="dp-btn full" href="#/usar?p='+p.id+'">Usar benefício aqui</a></div>';
+      '</div></div></div>';
   });
 });
 
