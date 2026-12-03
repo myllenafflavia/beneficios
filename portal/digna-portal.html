@@ -340,6 +340,34 @@
   #digna-portal.dp-full .dp-pcol-b .dp-list{grid-template-columns:1fr 1fr}
   #digna-portal.dp-full .dp-nav{max-width:720px}
 }
+
+/* ===== Largura completa no computador (todas as páginas) ===== */
+#digna-portal{--gx:clamp(24px,6vw,112px)}
+@media (min-width:900px){
+  #digna-portal{max-width:none}
+  #digna-portal .dp-top{padding:16px var(--gx)}
+  #digna-portal .dp-hero{padding:40px var(--gx) 44px}
+  #digna-portal .dp-hero-home{padding-bottom:84px}
+  #digna-portal .dp-hero::after{right:0;top:0;width:clamp(120px,14vw,260px);height:clamp(120px,14vw,260px);border-radius:0 0 0 48px}
+  #digna-portal .dp-title{font-size:56px;max-width:70%}
+  #digna-portal .dp-hero p{font-size:19px;max-width:56ch}
+  #digna-portal .dp-sec{padding-left:var(--gx);padding-right:var(--gx)}
+  #digna-portal .dp-choices{grid-template-columns:1fr 1fr;margin-top:-60px;gap:20px}
+  #digna-portal .dp-choice{min-height:140px}
+  #digna-portal .dp-today{grid-column:1/-1}
+  #digna-portal .dp-segs{grid-template-columns:repeat(4,1fr);gap:16px}
+  #digna-portal .dp-search-light{max-width:760px}
+  #digna-portal .dp-sticky{padding:20px var(--gx) 10px}
+  #digna-portal .dp-sticky .dp-pickrow{max-width:900px}
+  #digna-portal .dp-segtabs{flex-wrap:wrap;margin:14px 0 0;padding:2px 0 4px}
+  #digna-portal .dp-filters{grid-template-columns:repeat(4,1fr);gap:0 16px}
+  #digna-portal .dp-list{grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px}
+  #digna-portal .dp-nav,#digna-portal.dp-full .dp-nav{max-width:none;width:100%;grid-template-columns:repeat(4,minmax(0,200px));justify-content:center}
+  /* telas de formulário: fundo e título em largura total, campos em coluna central */
+  #digna-portal[data-page="descontometro"] .dp-sec,#digna-portal[data-page="usar"] .dp-sec,#digna-portal[data-page="usei"] .dp-sec{width:min(780px,100%);margin-left:auto;margin-right:auto;padding-left:16px;padding-right:16px}
+  #digna-portal[data-page="descontometro"] .dp-hero,#digna-portal[data-page="usar"] .dp-hero,#digna-portal[data-page="usei"] .dp-hero{padding-left:max(var(--gx),calc((100% - 780px)/2 + 16px))}
+  #digna-portal .dp-voucher-wrap .dp-sec{width:min(600px,100%);margin-left:auto;margin-right:auto}
+}
 </style>
 
 <script>
@@ -425,12 +453,24 @@ function api(action,payload){
 var routes={};
 function route(name,fn){routes[name]=fn}
 function go(h){location.hash=h}
+/* No computador, o portal sai da caixa de largura fixa da Landing Page e ocupa a tela toda. */
+function fitWidth(){
+  root.style.width='';root.style.marginLeft='';root.style.marginRight='';
+  if(window.innerWidth<900)return;
+  var w=document.documentElement.clientWidth;
+  root.style.marginLeft='0px';root.style.marginRight='0px';root.style.width=w+'px';
+  var left=root.getBoundingClientRect().left;
+  if(left)root.style.marginLeft=(-left)+'px';
+}
+var fitT;window.addEventListener('resize',function(){clearTimeout(fitT);fitT=setTimeout(fitWidth,60)});
 function render(){
+  fitWidth();setTimeout(fitWidth,120);setTimeout(fitWidth,600);
   var h=location.hash.replace(/^#\/?/,'')||'';var parts=h.split('?')[0].split('/');var q={};
   (h.split('?')[1]||'').split('&').forEach(function(kv){if(kv){var a=kv.split('=');q[decodeURIComponent(a[0])]=decodeURIComponent(a[1]||'')}});
   var name=parts[0]||'home';var fn=routes[name]||routes.home;
   root.classList.toggle('dp-wide',name==='admin');
   root.classList.toggle('dp-full',name==='parceiro');
+  root.setAttribute('data-page',name);
   document.getElementById('dp-nav').style.display=name==='admin'?'none':'';
   [].forEach.call(document.querySelectorAll('#dp-nav a'),function(a){a.classList.toggle('on',a.dataset.r===name||(name==='parceiro'&&a.dataset.r==='parceiros')||(name==='usei'&&a.dataset.r==='usar'))});
   view.innerHTML='<div class="dp-loading">Carregando…</div>';
